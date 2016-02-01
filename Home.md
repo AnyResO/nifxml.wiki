@@ -91,14 +91,14 @@ Attributes:
 
 None.
 
-'''Example:'''
+**Example:**
 
  <version num="20.0.0.4">Civilization IV, Oblivion</version>
 
 ### `<basic>`
 The <basic> tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags.
 
-'''Attributes:'''
+**Attributes:**
 
 | Name             | Format  | Description     |
 |------------------|---------|-----------------------------------------------------------------|
@@ -111,7 +111,7 @@ The <basic> tag specifies a new simple data type, one that holds just one piece 
 
 None.
 
-'''Example:'''
+**Example:**
 
  <basic name="short" count="1" niflibtype="short" nifskopetype="short">
    A signed 16-bit integer.
@@ -120,18 +120,19 @@ None.
 ### `<enum>`
 The <enum> tag specifies a data type which consists of a list of options.  Each <enum> tag will contain two or more <option> tags which specify the choices available in this collection.  Each option corresponds to an integer value which is given a name and can have a description.
 
-'''Attributes:'''
-| Name        | Format | Description                                                                                                                                                                                      |
-|-------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+**Attributes:**
+
+| Name        | Format | Description  |
+|-------------|--------|-------------------------------------------------------------|
 | **name**    | text   | This is the name of this enum data type. It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.                                                          |
 | **storage** | text   | This specifies the data type used to store the enum value in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a <basic> tag somewhere else in the file. |
 
 
-'''Tags Which can appear inside this one:'''
+**Tags Which can appear inside this one:**
 
 <option>
 
-'''Example:'''
+**Example:**
 
  <enum name="ChoiceType" storage="uint">
    Specifies a type of choice.
@@ -143,13 +144,14 @@ The <enum> tag specifies a data type which consists of a list of options.  Each 
 ### `<option>`
 The <option> tag describes a choice that is part of an enum data type.  Enums store the choice as a number, so each <choice> tag contains that number and a name so people can understand what the number means.  It can also contain descriptive text explaining what the option is for.  The name should be in all capital letters with spaces replaced by underscores(_) because it will be used as a constant name in Niflib.
 
-'''Attributes:'''
-| Name      | Format  | Description                                                                                                                                                                                                                                                |
-|-----------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **value** | integer | This is the number that is stored in the Nif file when this choice is selected. There should be only one <choice> tag per number.                                                                                                                          |
+**Attributes:**
+
+| Name      | Format  | Description  |
+|-----------|---------|--------|
+| **value** | integer | This is the number that is stored in the Nif file when this choice is selected. There should be only one <choice> tag per number. |
 | **name**  | text    | This is the short name of this choice. It should be in all capital letters with no spaces and should start with an abbreviated form of the enum name. It must be unique; no choice name can be the same as any other choice name anywhere in the XML file. |
 
-'''Tags Which can appear inside this one:'''
+**Tags Which can appear inside this one:**
 
 None.
 
