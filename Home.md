@@ -64,6 +64,7 @@ This section will introduce each tag and explain how to use it.  Tags which appe
 The <niftoolsxml> tag is the root tag, and everything else in the file goes inside it.  There is exactly one of these tags in a NifTools XML document.  This is similar to the way the <HTML> tag works for HTML documents.
 
 Attributes:
+
 | Name        | Format      | Description                                                        |
 |-------------|-------------|--------------------------------------------------------------------|
 | version     | \#.\#.\#.\# | Used to specify the version of the NifTools XML format being used. |
@@ -80,6 +81,7 @@ Attributes:
 The <version> tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version.
 
 Attributes:
+
 | Name    | Format      | Description                                             |
 |---------|-------------|---------------------------------------------------------|
 | **num** | \#.\#.\#.\# | The Nif version to be flagged as supported by NifSkope. |
@@ -97,8 +99,9 @@ None.
 The <basic> tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags.
 
 '''Attributes:'''
-| Name             | Format  | Description                                                                                                                                                             |
-|------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+| Name             | Format  | Description     |
+|------------------|---------|-----------------------------------------------------------------|
 | **name**         | text    | This is the name of this basic data type. It is used to refer to this type in other tags.                                                                               |
 | **count**        | integer | This determines whether a basic data type can be used as a count. Only data types that store integers can be used as a count. 1 is true, 0 is false.                    |
 | **niflibtype**   | text    | This is the name of the type in Niflib that this basic data type will be mapped to. Usually it is the same as the name. It doesn't have to exist as a basic tag.        |
