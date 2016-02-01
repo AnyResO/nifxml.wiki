@@ -1,34 +1,45 @@
-The NifTools XML format is used to describe the Nif, Kf, and Kfm file formats. NifSkope uses this file directly and almost any new discoveries about the format can be enabled in NifSkope by editing the nif.xml file included in its install directory. Niflib uses the XML file as well; Python scripts read the XML file and generate some of the source code used by Niflib to read and write Nif files.  The XML files also contain our human-readable documentation of the format, serves as the source for our HTML version of the file format specification.  Thus, these XML files are central to our efforts to understand the file formats and create tools that support as many games as possible.
+# NifTools XML format
+This project is used to describe the Nif, Kf, and Kfm file formats used by Niftools projects.
+These XML files are central to our efforts to understand the file formats and create tools that support as many games as possible. The XML files also contain our human-readable documentation of the format, serves as the source for our HTML version of the file format specification.
 
-==The Basics==
+Several Niftools projects use these format description internally to read and write files.
+
+NifLib is a C++ library for reading and writing nif files.
+Python scripts read the XML file and generate some of the source code used by Niflib to read and write Nif files.  
+
+Pyffi is a pure python implementation that allows dynamic reading of the formats to expose a read/write library.
+Additional tools enable modification, sanitising, regex replacement and more on the files.
+
+NifSkope uses these files directly using an internal file library to read the files.
+Almost any new discoveries about the format can be enabled in NifSkope by editing the nif.xml file included in its install directory.
+
+# The Basics
 
 If you've never heard of XML before, you may want to check out a few of these informational links borrowed from Wikipedia:
 
-*[http://en.wikipedia.org/wiki/XML XML on Wikipedia]
-*[http://www.w3.org/XML/ W3C XML homepage]
-*[http://xml.silmaril.ie/ The XML FAQ]
-*[http://www.academictutorials.com/xml/ XML Tutorial for Beginners]
+* [XML on Wikipedia](http://en.wikipedia.org/wiki/XML)
+* [W3C XML homepage](http://www.w3.org/XML/)
+* [The XML FAQ](http://xml.silmaril.ie/)
+* [XML Tutorial for Beginners](http://www.academictutorials.com/xml/)
 
-If you've ever worked with HTML, XML will look very familiar to you.  Basically, instead of working with tags like &lt;B&gt;, &lt;IMG&gt;, and &lt;TABLE&gt;, you will be working with special tags designed to describe the Nif file format such as &lt;basic&gt;, &lt;compound&gt;, and &lt;niobject&gt;.
+If you've ever worked with HTML, XML will look very familiar to you.  Basically, instead of working with tags like # `<B>`, `<IMG>`, and `<TABLE>`, you will be working with special tags designed to describe the Nif file format such as `<basic>`, `<compound>`, and `<niobject`.
 
 Every XML file starts with a basic heading.  Following is the heading for the NifTools XML format.  It doesn't really do anything important other than tell you that this document is in the NifTools XML format, and it has to be there:
 
- &lt;?xml version="1.0" encoding="UTF-8"?&gt;
- &lt;!DOCTYPE niftoolsxml&gt;
- &lt;niftoolsxml version="0.7.0.0"&gt;
- 
-    ''XML File contents go here''
- 
- &lt;/niftoolsxml&gt;
+ `<?xml version="1.0" encoding="UTF-8"?>`
+ `<!DOCTYPE niftoolsxml>`
+ `<niftoolsxml version="0.7.0.0">`
+    `''XML File contents go here''`
+ `</niftoolsxml>`
 
 Also, like in HTML, plain text can appear between the start and end version of a tag.  Similarly, plain text enclosed in NifTools XML tags contains the human readable documentation about what this Nif structure does.  This is completely plain text... no HTML tags are allowed.  Here's an example:
 
- &lt;add name="Name" type="string"&gt;
+ <add name="Name" type="string">
    Name of this object. This is also the name of the action associated with this file.
    For instance, if the original Nif file is called &amp;quot;demon.nif&amp;quot; and this
    animation file contains an attack sequence, then the file would be called
    &amp;quot;demon_attack1.kf&amp;quot; and this field would contain the string &amp;quot;attack1&amp;quot;.
- &lt;/add&gt;
+ </add>
 
 There are also certain characters which are not allowed in XML plain text.  These must be replaced with special codes.  Some examples:
 
@@ -38,25 +49,25 @@ There are also certain characters which are not allowed in XML plain text.  Thes
 |- style="background:#CCCCCC;"
 | " || &amp;quot;
 |- style="background:#DDDDDD;"
-| &lt; || &amp;lt;
+| < || &amp;lt;
 |- style="background:#CCCCCC;"
-| &gt; || &amp;gt;
+| > || &amp;gt;
 |- style="background:#DDDDDD;"
 | &amp; || &amp;amp;
 |}
 
-==Organization==
+# Organization
 
-The Nif XML file is divided into sections based around the five main tags.  These are; &lt;version&gt;, &lt;basic&gt;, &lt;enum&gt;, &lt;compound&gt;, and &lt;niobject&gt;.  At the top of each section is an XML comment.  Just like in HTML, a comment is text that is ignored by the program reading the XML file.  For example:
+The Nif XML file is divided into sections based around the five main tags.  These are; <version>, <basic>, <enum>, <compound>, and <niobject>.  At the top of each section is an XML comment.  Just like in HTML, a comment is text that is ignored by the program reading the XML file.  For example:
 
- &lt;!--This text is for informational use and will be ignored by NifSkope--&gt;
+ <!--This text is for informational use and will be ignored by NifSkope-->
 
-==Tags==
+# Tags
 
 This section will introduce each tag and explain how to use it.  Tags which appear inside other tags will be grouped under the tag which they are most likely to appear inside of
 
-===&lt;niftoolsxml&gt;===
-The &lt;niftoolsxml&gt; tag is the root tag, and everything else in the file goes inside it.  There is exactly one of these tags in a NifTools XML document.  This is similar to the way the &lt;HTML&gt; tag works for HTML documents.
+## `<niftoolsxml>`
+The <niftoolsxml> tag is the root tag, and everything else in the file goes inside it.  There is exactly one of these tags in a NifTools XML document.  This is similar to the way the <HTML> tag works for HTML documents.
 
 '''Attributes:'''
 {| style="text-align:left;" cellpadding="3"
@@ -68,14 +79,14 @@ The &lt;niftoolsxml&gt; tag is the root tag, and everything else in the file goe
 
 '''Tags Which can appear inside this one:'''
 
-&lt;version&gt;, &lt;basic&gt;, &lt;enum&gt;, &lt;compound&gt;, and &lt;niobject&gt;
+<version>, <basic>, <enum>, <compound>, and <niobject>
 
 '''Example:'''
 
- &lt;niftoolsxml version="0.7.0.0"&gt;&lt;/niftoolsxml&gt;
+ <niftoolsxml version="0.7.0.0"></niftoolsxml>
 
-====&lt;version&gt;====
-The &lt;version&gt; tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version.
+### `<version>`
+The <version> tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version.
 
 '''Attributes:'''
 {| style="text-align:left;" cellpadding="3"
@@ -91,10 +102,10 @@ None.
 
 '''Example:'''
 
- &lt;version num="20.0.0.4"&gt;Civilization IV, Oblivion&lt;/version&gt;
+ <version num="20.0.0.4">Civilization IV, Oblivion</version>
 
-====&lt;basic&gt;====
-The &lt;basic&gt; tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags.
+### `<basic>`
+The <basic> tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags.
 
 '''Attributes:'''
 {| style="text-align:left;" cellpadding="3"
@@ -116,12 +127,12 @@ None.
 
 '''Example:'''
 
- &lt;basic name="short" count="1" niflibtype="short" nifskopetype="short"&gt;
+ <basic name="short" count="1" niflibtype="short" nifskopetype="short">
    A signed 16-bit integer.
- &lt;/basic&gt;
+ </basic>
 
-====&lt;enum&gt;====
-The &lt;enum&gt; tag specifies a data type which consists of a list of options.  Each &lt;enum&gt; tag will contain two or more &lt;option&gt; tags which specify the choices available in this collection.  Each option corresponds to an integer value which is given a name and can have a description.
+### `<enum>`
+The <enum> tag specifies a data type which consists of a list of options.  Each <enum> tag will contain two or more <option> tags which specify the choices available in this collection.  Each option corresponds to an integer value which is given a name and can have a description.
 
 '''Attributes:'''
 {| style="text-align:left;" cellpadding="3"
@@ -130,31 +141,31 @@ The &lt;enum&gt; tag specifies a data type which consists of a list of options. 
 |- style="background:#CCCCCC;"
 | '''name''' || text || This is the name of this enum data type.  It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.
 |- style="background:#DDDDDD;"
-| '''storage''' || text || This specifies the data type used to store the enum value in the Nif file.  Generally, this will be uint, ushort, or byte.  It must exist as the name of a &lt;basic&gt; tag somewhere else in the file.
+| '''storage''' || text || This specifies the data type used to store the enum value in the Nif file.  Generally, this will be uint, ushort, or byte.  It must exist as the name of a <basic> tag somewhere else in the file.
 |}
 
 '''Tags Which can appear inside this one:'''
 
-&lt;option&gt;
+<option>
 
 '''Example:'''
 
- &lt;enum name="ChoiceType" storage="uint"&gt;
+ <enum name="ChoiceType" storage="uint">
    Specifies a type of choice.
-   &lt;option value="0" name="CHOICE_YES"&gt;An affirmative choice.&lt;/option&gt;
-   &lt;option value="1" name="CHOICE_NO"&gt;A negative choice.&lt;/option&gt;
-   &lt;option value="1" name="CHOICE_MAYBE"&gt;A noncommittal choice.&lt;/option&gt;
- &lt;/enum&gt;
+   <option value="0" name="CHOICE_YES">An affirmative choice.</option>
+   <option value="1" name="CHOICE_NO">A negative choice.</option>
+   <option value="1" name="CHOICE_MAYBE">A noncommittal choice.</option>
+ </enum>
 
-=====&lt;option&gt;=====
-The &lt;option&gt; tag describes a choice that is part of an enum data type.  Enums store the choice as a number, so each &lt;choice&gt; tag contains that number and a name so people can understand what the number means.  It can also contain descriptive text explaining what the option is for.  The name should be in all capital letters with spaces replaced by underscores(_) because it will be used as a constant name in Niflib.
+### `<option>`
+The <option> tag describes a choice that is part of an enum data type.  Enums store the choice as a number, so each <choice> tag contains that number and a name so people can understand what the number means.  It can also contain descriptive text explaining what the option is for.  The name should be in all capital letters with spaces replaced by underscores(_) because it will be used as a constant name in Niflib.
 
 '''Attributes:'''
 {| style="text-align:left;" cellpadding="3"
 |- style=" background: #D3DCE3;"
 ! Name!! Format !! Description
 |- style="background:#CCCCCC;"
-| '''value''' || integer || This is the number that is stored in the Nif file when this choice is selected.  There should be only one &lt;choice&gt; tag per number.
+| '''value''' || integer || This is the number that is stored in the Nif file when this choice is selected.  There should be only one <choice> tag per number.
 |- style="background:#DDDDDD;"
 | '''name''' || text || This is the short name of this choice.  It should be in all capital letters with no spaces and should start with an abbreviated form of the enum name.  It must be unique; no choice name can be the same as any other choice name anywhere in the XML file.
 |}
@@ -165,10 +176,10 @@ None.
 
 '''Example:'''
 
- &lt;option value="0" name="ANIMAL_DRAGON"&gt;Indicates that this object is a dragon.&lt;/option&gt;
+ <option value="0" name="ANIMAL_DRAGON">Indicates that this object is a dragon.</option>
 
-====&lt;compound&gt;====
-The &lt;compound&gt; tag defines a new data type which contains several instances of other data types.  Compounds are analogous to C/C++ structs or classes in that they contain several variables in a certain order.  These other data types can be specified in preceding &lt;basic&gt;, &lt;enum&gt;, or other &lt;compound&gt; tags.  Basically, a compound data type is like a list of data that will be found in a Nif file in the order given.  It is useful to create a compound when a complex part of another data type is repeated many times, such as in an array.  The compound tag should contain a plain text description in addition to any &lt;add&gt; tags to document its purpose.
+### `<compound>`
+The <compound> tag defines a new data type which contains several instances of other data types.  Compounds are analogous to C/C++ structs or classes in that they contain several variables in a certain order.  These other data types can be specified in preceding <basic>, <enum>, or other <compound> tags.  Basically, a compound data type is like a list of data that will be found in a Nif file in the order given.  It is useful to create a compound when a complex part of another data type is repeated many times, such as in an array.  The compound tag should contain a plain text description in addition to any <add> tags to document its purpose.
 
 '''Attributes:'''
 {| style="text-align:left;" cellpadding="3"
@@ -184,20 +195,20 @@ The &lt;compound&gt; tag defines a new data type which contains several instance
 
 '''Tags Which can appear inside this one:'''
 
-&lt;add&gt;
+<add>
 
 '''Example:'''
 
- &lt;compound name="LODRange"&gt;
+ <compound name="LODRange">
    The distance range where a specific level of detail applies.
-   &lt;add name="Near Extent" type="float"&gt;Beginning of range.&lt;/add&gt;
-   &lt;add name="Far Extent" type="float"&gt;End of Range.&lt;/add&gt;
- &lt;/compound&gt;
+   <add name="Near Extent" type="float">Beginning of range.</add>
+   <add name="Far Extent" type="float">End of Range.</add>
+ </compound>
 
-=====&lt;add&gt;=====
-The &lt;add&gt; tag is used to add a variable to a &lt;compound&gt; or &lt;niobject&gt; tag.  Like a declaration within a class or struct in C++, this new variable has a name and a storage type.  A description should also be added between the beginning and end tag to describe the purpose of this attribute.  As the name 'add' implies, these tags are considered sequentially and should be placed in the same order that these pieces of data appear in a Nif file.
+### `<add>`
+The <add> tag is used to add a variable to a <compound> or <niobject> tag.  Like a declaration within a class or struct in C++, this new variable has a name and a storage type.  A description should also be added between the beginning and end tag to describe the purpose of this attribute.  As the name 'add' implies, these tags are considered sequentially and should be placed in the same order that these pieces of data appear in a Nif file.
 
-The &lt;add&gt; tag also has a few extra features that make it a bit more complex than other tags.  Not only can it be used to specify a single piece of data, but it can be used to define a 1 or 2 dimensional array of the same data as well.  The size of these arrays can be fixed, or can come from a preceding variable by name.  Most programmers will recognize this concept.
+The <add> tag also has a few extra features that make it a bit more complex than other tags.  Not only can it be used to specify a single piece of data, but it can be used to define a 1 or 2 dimensional array of the same data as well.  The size of these arrays can be fixed, or can come from a preceding variable by name.  Most programmers will recognize this concept.
 
 A variable can also have a template type specified.  A template is a way, in C++, to have a single generic set of code apply to many different types.  The biggest example of this in the Nif format is the Ref type, which points to another object somewhere else in the file.  It's important to know what kind of object can be referenced here, so in addition to specifying the type, Ref, we also specify the template, say "NiNode."  There are few other examples of templates, and you probably won't have to worry too much about them.
 
@@ -214,13 +225,13 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 |- style="background:#CCCCCC;"
 | '''name''' || text || This is the name of the variable/attribute to add.  It is used to refer to this variable in subsequent tags and will be used for the name of the C++ struct for Niflib.  The first letter of each word should be capitalized and separated by spaces.
 |- style="background:#DDDDDD;"
-| '''type''' || text || This refers to the name of a &lt;basic&gt;, &lt;compound&gt;, or &lt;enum&gt; tag.  It is the data type that will be used for this variable/attribute and determines the size of the data on the disk as well as the operations that will be available from either NifSkope or Niflib.  If this is part of a template compound, the type "TEMPLATE" can be used to make this variable take on the dynamic type specified in the variable that creates a template.
+| '''type''' || text || This refers to the name of a <basic>, <compound>, or <enum> tag.  It is the data type that will be used for this variable/attribute and determines the size of the data on the disk as well as the operations that will be available from either NifSkope or Niflib.  If this is part of a template compound, the type "TEMPLATE" can be used to make this variable take on the dynamic type specified in the variable that creates a template.
 |- style="background:#CCCCCC;"
 | '''arr1''' || integer/var name || This is the optional first array dimension for this variable/attribute.  It can either be an integer or the name of a preceding count type variable.
 |- style="background:#DDDDDD;"
 | '''arr2''' || integer/var name || This is the optional second array dimension for this variable/attribute.  arr1 must be specified for arr2 to be given a value.  It can either be an integer or the name of a preceding count type variable.
 |- style="background:#CCCCCC;"
-| '''template''' || type name || This is the optional template type for this variable/attribute.  It can be the name of a &lt;basic&gt;, &lt;enum&gt;, &lt;compound&gt;, or &lt;niobject&gt; tag.
+| '''template''' || type name || This is the optional template type for this variable/attribute.  It can be the name of a <basic>, <enum>, <compound>, or <niobject> tag.
 |- style="background:#DDDDDD;"
 | '''cond''' || expression || If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not.  The expressions follow C/C++ format and can include names of preceding variables.
 |- style="background:#CCCCCC;"
@@ -235,14 +246,14 @@ None.
 
 '''Example:'''
 
- &lt;add name="Triangles" type="Triangle" arr1="Num Triangles" cond="Num Strips == 0"&gt;
+ <add name="Triangles" type="Triangle" arr1="Num Triangles" cond="Num Strips == 0">
    The triangles.
- &lt;/add&gt;
+ </add>
 
-====&lt;niobject&gt;====
-The &lt;niobject&gt; tag defines a new Nif objects.  These are the core building blocks of a Nif file.  Like compounds, they can contain &lt;add&gt; tags which insert new variables, but unlike compounds, they can inherit from each other.  When one Nif object inherits from another, it gains all its variables, and any new variables added appear below these.  For example, NiObjectNET has the Name variable, and NiAVObject inherits from NiObjectNET.  While the &lt;niobject&gt; tag for NiAVObject makes no mention of the Name variable, all NiAVObject objects start with the Name variable that they inherited from NiObjectNET.  Sometimes a &lt;niobject&gt; will have no &lt;add&gt; tags in it at all; all its variables coming from its ancestors.
+## `<niobject>`
+The <niobject> tag defines a new Nif objects.  These are the core building blocks of a Nif file.  Like compounds, they can contain <add> tags which insert new variables, but unlike compounds, they can inherit from each other.  When one Nif object inherits from another, it gains all its variables, and any new variables added appear below these.  For example, NiObjectNET has the Name variable, and NiAVObject inherits from NiObjectNET.  While the <niobject> tag for NiAVObject makes no mention of the Name variable, all NiAVObject objects start with the Name variable that they inherited from NiObjectNET.  Sometimes a <niobject> will have no <add> tags in it at all; all its variables coming from its ancestors.
 
-The name of a &lt;niobject&gt; tag should be taken directly from a Nif file whenever possible.  These are non-abstract types... in other words you're allowed to use these types in a Nif file.  Abstract types, on the other hand, are only used as ancestors, and can not actually appear in Nif files.  Whenever possible, the names of these should be determined from the SSG command in Morrowind or Oblivion.  If we must invent a name ourselves for an abstract type, we previx it with a capital A.
+The name of a <niobject> tag should be taken directly from a Nif file whenever possible.  These are non-abstract types... in other words you're allowed to use these types in a Nif file.  Abstract types, on the other hand, are only used as ancestors, and can not actually appear in Nif files.  Whenever possible, the names of these should be determined from the SSG command in Morrowind or Oblivion.  If we must invent a name ourselves for an abstract type, we previx it with a capital A.
 
 Determining the proper inheritence structure of Nif objects can be one of the fastest ways to figure out what they are.  An object that consists of severl hundred bytes of information could be as simple as adding one new value on the end of an existing object.  It also means that, in Niflib, the new object will inherit all the special functions that make it possible to work with that object.  So figuring out the way Nif objects inherit from each other is very important.
 
@@ -264,10 +275,10 @@ Determining the proper inheritence structure of Nif objects can be one of the fa
 
 '''Tags Which can appear inside this one:'''
 
-&lt;add&gt;
+<add>
 
 '''Example:'''
 
- &lt;niobject name="NiObject" abstract="1"&gt;
+ <niobject name="NiObject" abstract="1">
    Abstract object type.
- &lt;/niobject&gt;
+ </niobject>
