@@ -26,75 +26,64 @@ If you've ever worked with HTML, XML will look very familiar to you.  Basically,
 
 Every XML file starts with a basic heading.  Following is the heading for the NifTools XML format.  It doesn't really do anything important other than tell you that this document is in the NifTools XML format, and it has to be there:
 
- `<?xml version="1.0" encoding="UTF-8"?>`
- `<!DOCTYPE niftoolsxml>`
- `<niftoolsxml version="0.7.0.0">`
-    `''XML File contents go here''`
- `</niftoolsxml>`
+<?xml version="1.0" encoding="UTF-8"?>  
+<!DOCTYPE niftoolsxml>  
+<niftoolsxml version="0.7.0.0">  
+'XML File contents go here'  
+</niftoolsxml>  
 
 Also, like in HTML, plain text can appear between the start and end version of a tag.  Similarly, plain text enclosed in NifTools XML tags contains the human readable documentation about what this Nif structure does.  This is completely plain text... no HTML tags are allowed.  Here's an example:
 
- <add name="Name" type="string">
+<add name="Name" type="string">
    Name of this object. This is also the name of the action associated with this file.
-   For instance, if the original Nif file is called &amp;quot;demon.nif&amp;quot; and this
+   For instance, if the original Nif file is called `demon.nif` and this
    animation file contains an attack sequence, then the file would be called
-   &amp;quot;demon_attack1.kf&amp;quot; and this field would contain the string &amp;quot;attack1&amp;quot;.
- </add>
+   `demon_attack1.kf` and this field would contain the string `attack1`.
+</add>
 
 There are also certain characters which are not allowed in XML plain text.  These must be replaced with special codes.  Some examples:
 
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Character !! Replace with this
-|- style="background:#CCCCCC;"
-| " || &amp;quot;
-|- style="background:#DDDDDD;"
-| < || &amp;lt;
-|- style="background:#CCCCCC;"
-| > || &amp;gt;
-|- style="background:#DDDDDD;"
-| &amp; || &amp;amp;
-|}
+| Character | Replace with this |
+|-----------|-------------------|
+| "         | &amp;quot;        |
+| <         | &amp;lt;          |
+| >         | &amp;gt;          |
+| &         | &amp;amp;         |
 
 # Organization
 
-The Nif XML file is divided into sections based around the five main tags.  These are; <version>, <basic>, <enum>, <compound>, and <niobject>.  At the top of each section is an XML comment.  Just like in HTML, a comment is text that is ignored by the program reading the XML file.  For example:
+The Nif XML file is divided into sections based around the five main tags. These are; <version>, <basic>, <enum>, <compound>, and <niobject>. At the top of each section is an XML comment. Just like in HTML, a comment is text that is ignored by the program reading the XML file.  
 
- <!--This text is for informational use and will be ignored by NifSkope-->
+For example:
+`<!--This text is for informational use and will be ignored by NifSkope-->`
 
 # Tags
-
 This section will introduce each tag and explain how to use it.  Tags which appear inside other tags will be grouped under the tag which they are most likely to appear inside of
 
-## `<niftoolsxml>`
+## <niftoolsxml>
 The <niftoolsxml> tag is the root tag, and everything else in the file goes inside it.  There is exactly one of these tags in a NifTools XML document.  This is similar to the way the <HTML> tag works for HTML documents.
 
-'''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''version''' || #.#.#.# || Used to specify the version of the NifTools XML format being used.
-|}
+Attributes:
+| Name        | Format      | Description                                                        |
+|-------------|-------------|--------------------------------------------------------------------|
+| version     | \#.\#.\#.\# | Used to specify the version of the NifTools XML format being used. |
 
 '''Tags Which can appear inside this one:'''
 
-<version>, <basic>, <enum>, <compound>, and <niobject>
+`<version>`, `<basic>`, `<enum>`, `<compound>`, and `<niobject>`
 
 '''Example:'''
 
  <niftoolsxml version="0.7.0.0"></niftoolsxml>
 
-### `<version>`
+## <version>
 The <version> tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version.
 
-'''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''num''' || #.#.#.# || The Nif version to be flagged as supported by NifSkope.
-|}
+Attributes:
+| Name    | Format      | Description                                             |
+|---------|-------------|---------------------------------------------------------|
+| **num** | \#.\#.\#.\# | The Nif version to be flagged as supported by NifSkope. |
+
 
 '''Tags Which can appear inside this one:'''
 
@@ -108,18 +97,12 @@ None.
 The <basic> tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags.
 
 '''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''name''' || text || This is the name of this basic data type.  It is used to refer to this type in other tags.
-|- style="background:#DDDDDD;"
-| '''count''' || integer || This determines whether a basic data type can be used as a count.  Only data types that store integers can be used as a count.  1 is true, 0 is false.
-|- style="background:#CCCCCC;"
-| '''niflibtype''' || text|| This is the name of the type in Niflib that this basic data type will be mapped to.  Usually it is the same as the name.  It doesn't have to exist as a basic tag.
-|- style="background:#DDDDDD;"
-| '''nifskopetype''' || text || This is the name of the type in NifSkope that this basic data type will be mapped to.  Usually it is the same as the name.  It must be the name of an existing basic tag.
-|}
+| Name             | Format  | Description                                                                                                                                                             |
+|------------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **name**         | text    | This is the name of this basic data type. It is used to refer to this type in other tags.                                                                               |
+| **count**        | integer | This determines whether a basic data type can be used as a count. Only data types that store integers can be used as a count. 1 is true, 0 is false.                    |
+| **niflibtype**   | text    | This is the name of the type in Niflib that this basic data type will be mapped to. Usually it is the same as the name. It doesn't have to exist as a basic tag.        |
+| **nifskopetype** | text    | This is the name of the type in NifSkope that this basic data type will be mapped to. Usually it is the same as the name. It must be the name of an existing basic tag. |
 
 '''Tags Which can appear inside this one:'''
 
@@ -135,14 +118,11 @@ None.
 The <enum> tag specifies a data type which consists of a list of options.  Each <enum> tag will contain two or more <option> tags which specify the choices available in this collection.  Each option corresponds to an integer value which is given a name and can have a description.
 
 '''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''name''' || text || This is the name of this enum data type.  It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.
-|- style="background:#DDDDDD;"
-| '''storage''' || text || This specifies the data type used to store the enum value in the Nif file.  Generally, this will be uint, ushort, or byte.  It must exist as the name of a <basic> tag somewhere else in the file.
-|}
+| Name        | Format | Description                                                                                                                                                                                      |
+|-------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **name**    | text   | This is the name of this enum data type. It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.                                                          |
+| **storage** | text   | This specifies the data type used to store the enum value in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a <basic> tag somewhere else in the file. |
+
 
 '''Tags Which can appear inside this one:'''
 
@@ -161,14 +141,10 @@ The <enum> tag specifies a data type which consists of a list of options.  Each 
 The <option> tag describes a choice that is part of an enum data type.  Enums store the choice as a number, so each <choice> tag contains that number and a name so people can understand what the number means.  It can also contain descriptive text explaining what the option is for.  The name should be in all capital letters with spaces replaced by underscores(_) because it will be used as a constant name in Niflib.
 
 '''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''value''' || integer || This is the number that is stored in the Nif file when this choice is selected.  There should be only one <choice> tag per number.
-|- style="background:#DDDDDD;"
-| '''name''' || text || This is the short name of this choice.  It should be in all capital letters with no spaces and should start with an abbreviated form of the enum name.  It must be unique; no choice name can be the same as any other choice name anywhere in the XML file.
-|}
+| Name      | Format  | Description                                                                                                                                                                                                                                                |
+|-----------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **value** | integer | This is the number that is stored in the Nif file when this choice is selected. There should be only one <choice> tag per number.                                                                                                                          |
+| **name**  | text    | This is the short name of this choice. It should be in all capital letters with no spaces and should start with an abbreviated form of the enum name. It must be unique; no choice name can be the same as any other choice name anywhere in the XML file. |
 
 '''Tags Which can appear inside this one:'''
 
@@ -182,17 +158,11 @@ None.
 The <compound> tag defines a new data type which contains several instances of other data types.  Compounds are analogous to C/C++ structs or classes in that they contain several variables in a certain order.  These other data types can be specified in preceding <basic>, <enum>, or other <compound> tags.  Basically, a compound data type is like a list of data that will be found in a Nif file in the order given.  It is useful to create a compound when a complex part of another data type is repeated many times, such as in an array.  The compound tag should contain a plain text description in addition to any <add> tags to document its purpose.
 
 '''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''name''' || text || This is the name of this compound data type.  It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib.  The first letter of each word should be capitalized and it should contain no spaces or underscores.
-|- style="background:#DDDDDD;"
-| '''niflibtype''' || text || This is optional.  Some special types are implemented by hand in Niflib to give them extra features.  If this is the case, the name of the C++ class or struct is specified here.  Normally you can ignore this.
-|- style="background:#CCCCCC;"
-| '''istemplate''' || integer || Optional.  This determines whether this compound can be used as a template for various types.  0 is false, 1 is true.  If absent, false is assumed.
-|}
-
+| Name           | Format  | Description                                                                                                                                                                                                                                                 |
+|----------------|---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
+| **niflibtype** | text    | This is optional. Some special types are implemented by hand in Niflib to give them extra features. If this is the case, the name of the C++ class or struct is specified here. Normally you can ignore this.                                               |
+| **istemplate** | integer | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed.                                                                                                            |
 '''Tags Which can appear inside this one:'''
 
 <add>
@@ -219,27 +189,16 @@ There are also many times when the existence of one variable is conditional on t
 Finally, to make things easier on everyone, it is often a good idea to have default settings.  This way, new objects created with Niflib or NifSkope can be used right away without lengthy, repetitive setup routines.  The add tag allows for this as well.
 
 '''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''name''' || text || This is the name of the variable/attribute to add.  It is used to refer to this variable in subsequent tags and will be used for the name of the C++ struct for Niflib.  The first letter of each word should be capitalized and separated by spaces.
-|- style="background:#DDDDDD;"
-| '''type''' || text || This refers to the name of a <basic>, <compound>, or <enum> tag.  It is the data type that will be used for this variable/attribute and determines the size of the data on the disk as well as the operations that will be available from either NifSkope or Niflib.  If this is part of a template compound, the type "TEMPLATE" can be used to make this variable take on the dynamic type specified in the variable that creates a template.
-|- style="background:#CCCCCC;"
-| '''arr1''' || integer/var name || This is the optional first array dimension for this variable/attribute.  It can either be an integer or the name of a preceding count type variable.
-|- style="background:#DDDDDD;"
-| '''arr2''' || integer/var name || This is the optional second array dimension for this variable/attribute.  arr1 must be specified for arr2 to be given a value.  It can either be an integer or the name of a preceding count type variable.
-|- style="background:#CCCCCC;"
-| '''template''' || type name || This is the optional template type for this variable/attribute.  It can be the name of a <basic>, <enum>, <compound>, or <niobject> tag.
-|- style="background:#DDDDDD;"
-| '''cond''' || expression || If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not.  The expressions follow C/C++ format and can include names of preceding variables.
-|- style="background:#CCCCCC;"
-| '''ver1''' || #.#.#.# || Optional.  The first Nif file version where this variable appears.  If absent, it is assumed that this variable appears in the earliest Nif files.
-|- style="background:#DDDDDD;"
-| '''ver2''' || #.#.#.# || Optional.  The last Nif file version where this variable appears.  If absent, it is assumed that this variable appears in the most recent Nif files.
-
-|}
+| Name         | Format           | Description                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|--------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **name**     | text             | This is the name of the variable/attribute to add. It is used to refer to this variable in subsequent tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and separated by spaces.                                                                                                                                                                                           |
+| **type**     | text             | This refers to the name of a <basic>, <compound>, or <enum> tag. It is the data type that will be used for this variable/attribute and determines the size of the data on the disk as well as the operations that will be available from either NifSkope or Niflib. If this is part of a template compound, the type “TEMPLATE” can be used to make this variable take on the dynamic type specified in the variable that creates a template. |
+| **arr1**     | integer/var name | This is the optional first array dimension for this variable/attribute. It can either be an integer or the name of a preceding count type variable.                                                                                                                                                                                                                                                                                           |
+| **arr2**     | integer/var name | This is the optional second array dimension for this variable/attribute. arr1 must be specified for arr2 to be given a value. It can either be an integer or the name of a preceding count type variable.                                                                                                                                                                                                                                     |
+| **template** | type name        | This is the optional template type for this variable/attribute. It can be the name of a <basic>, <enum>, <compound>, or <niobject> tag.                                                                                                                                                                                                                                                                                                       |
+| **cond**     | expression       | If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. The expressions follow C/C++ format and can include names of preceding variables.                                                                                                                                                                                                                                                  |
+| **ver1**     | \#.\#.\#.\#      | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files.                                                                                                                                                                                                                                                                                              |
+| **ver2**     | \#.\#.\#.\#      | Optional. The last Nif file version where this variable appears. If absent, it is assumed that this variable appears in the most recent Nif files.                                                                                                                                                                                                                                                                                            |
 
 '''Tags Which can appear inside this one:'''
 None.
@@ -257,22 +216,15 @@ The name of a <niobject> tag should be taken directly from a Nif file whenever p
 
 Determining the proper inheritence structure of Nif objects can be one of the fastest ways to figure out what they are.  An object that consists of severl hundred bytes of information could be as simple as adding one new value on the end of an existing object.  It also means that, in Niflib, the new object will inherit all the special functions that make it possible to work with that object.  So figuring out the way Nif objects inherit from each other is very important.
 
-'''Attributes:'''
-{| style="text-align:left;" cellpadding="3"
-|- style=" background: #D3DCE3;"
-! Name!! Format !! Description
-|- style="background:#CCCCCC;"
-| '''name''' || text || This is the name of this compound data type.  It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib.  The first letter of each word should be capitalized and it should contain no spaces or underscores.
-|- style="background:#DDDDDD;"
-| '''abstract''' || integer || This determines whether this Nif object is abstract.  0 is false, 1 is true.
-|- style="background:#CCCCCC;"
-| '''inherit''' || Nif object name || The name of the Nif object that this one inherits from.  All Nif objects inherit from another except NiObject, which is the basis for all other Nif objects.
-|- style="background:#DDDDDD;"
-| '''ver1''' || #.#.#.# || Optional. The earliest Nif file version that this Nif object is known to appear in.  If absent, it is assumed that this Nif object can appear in the earliest Nif files.
-|- style="background:#CCCCCC;"
-| '''ver2''' || #.#.#.# || Optional. The last Nif file version that this Nif object is known to appear in.  If absent, it is assumed that this Nif object can appear in the most recent Nif files.
-|}
+'''Attributes:'''  
 
+| Name         | Format          | Description |
+|--------------|-----------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **name**     | text            | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
+| **abstract** | integer         | This determines whether this Nif object is abstract. 0 is false, 1 is true.                                                                                                                                                                                 |
+| **inherit**  | Nif object name | The name of the Nif object that this one inherits from. All Nif objects inherit from another except NiObject, which is the basis for all other Nif objects.                                                                                                 |
+| **ver1**     | \#.\#.\#.\#     | Optional. The earliest Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the earliest Nif files.                                                                                     |
+| **ver2**     | \#.\#.\#.\#     | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files.                                                                                      |
 '''Tags Which can appear inside this one:'''
 
 <add>
