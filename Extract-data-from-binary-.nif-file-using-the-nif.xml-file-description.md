@@ -1,22 +1,21 @@
 # Introduction
 
-In this document, we will present how to read data from the Nif files.  
-It is assumed you have basic knowledge of low-level programmation : what a string is, what a byte is, what a condition is and what a variable is.
+In this document, we will present how to read data from NIF files.  It is assumed you have basic knowledge of low-level programming, i.e. what a string is, what a byte is, what a condition is, and what a variable is.
 
 ## Tools
 
-We recommend to equip yourself with a Binary reader first. The [HxD tool](https://mh-nexus.de/en/hxd/) is a free Windows tool to read such files. You can also consider [010](http://www.sweetscape.com/010editor/), which has a 30-day trial but adds a bunch more options such as templates to see what is what in a file.
+We recommend to equip yourself with a hex editor first.  [HxD tool](https://mh-nexus.de/en/hxd/) is a free Windows tool to read such files. You can also consider [010](http://www.sweetscape.com/010editor/), which has a 30-day trial but adds several options such as templates (to define and parse a file's layout) or scripts (to automate tasks).
 
-If you decide to go with 010, you can find templates made for the Nif files on the NifTools ecosystem.
- - [Figment's Nif templates](https://github.com/figment/010_nif)
+If you use 010, you can find templates made for NIF files in the NifTools ecosystem.
+ - [Figment's NIF templates](https://github.com/figment/010_nif)
 
 ## Reading the NIF file
 
-All the examples in this document will be based on the file "OutfitCaitGO", from the Fallout 4 game.
+All the examples in this document will be based on the file "OutfitCaitGO", from Fallout 4.
 
 ### Where to start
 
-The Nif header contains all the necessary information to read the file. It mostly contains the file version, the list of the actual data to read and sometimes - it depends of the version - the strings used in the file.
+The NIF header contains all the necessary information to read the file. It mostly contains the file version, the list of the actual data to read and sometimes--it depends on the version--the strings used in the file.
 
 To read the header, go to the nif.xml file and search for the "compound" object named Header.
 
@@ -36,11 +35,11 @@ Here is how it works :
 
 ![Image describing how the XML and the Binary data correlates](https://github.com/niftools/nifxml/wiki/images/header-reader-1.png)
 
-A compound (it's also true for a niobject) describes the _contents_ of the bloc in order.  
+A compound (it's also true for a niobject) describes the _contents_ of the block in order.  
 Each _content_ is called a `member` of the compound or a `member` of the niobject.
 
 
-For this specific bloc, you'll first want to read the "HeaderString" `member`.  
+For this specific block, you'll first want to read the "HeaderString" `member`.  
 To find what an "HeaderString" is, go to the nif.xml file again and find the `basic` xml node with a "name" attribute of "HeaderString".  
 ```xml
 <basic name="HeaderString" count="0" niflibtype="HeaderString" nifskopetype="headerstring">
@@ -50,13 +49,13 @@ To find what an "HeaderString" is, go to the nif.xml file again and find the `ba
 </basic>
 ```
 
-Then, read the bloc content to know what the `member` actually is.  
+Then, read the block content to know what the `member` actually is.  
 Here, it's a series of characters ended by the `0A` value.  
 Finally, read all the bytes from the file until you read the value `0A`. All the bytes before are the actual chars you have to gather.
 
-You then should have a resulting string like this : `Gamebryo File Format, Version 20.2.0.7`
+You should then have a resulting string like this : `Gamebryo File Format, Version 20.2.0.7`
 
-Save your current postion, as it is supposed to be your current position in the file, and continue to read from there.
+Save your current position, as it is supposed to be your current position in the file, and continue to read from there.
 
 ### Version condition
 
@@ -190,27 +189,27 @@ Let's see the values we have in our header example:
 ![Image describing the values in the header of the file](https://github.com/niftools/nifxml/wiki/images/header-block-1.png)
 
 We have 7 values, which are basically just numbers from 0 to 6. They are the positions in the array, and describe all the blocks we have to read.
-Here, the file is quite simple, as there is only one instance for each bloc. But keep in mind that in other files it could be more complex with repeating values.
+Here, the file is quite simple, as there is only one instance for each block. But keep in mind that in other files it could be more complex with repeating values.
 
 Now, once you've finished to read the header, you can read each block you found one by one from the file.
 
-Just read the `niobject` that corresponds to the `Bloc Type` (e.g. here you'll first read the `NiNode` object, because the first object is of type `00` which is the type `NiNode`)
+Just read the `niobject` that corresponds to the `Block Type` (e.g. here you'll first read the `NiNode` object, because the first object is of type `00` which is the type `NiNode`)
 
 ### Strings
 
-As from version 20.1.0.3, Nif files contains their strings in the header. The idea is that each bloc needing a string will read it from the head of the file.
+As from version 20.1.0.3, NIF files contains their strings in the header. The idea is that each block needing a string will read it from the head of the file.
 
 String reading is much like Block Type reading, and you'll in reality have a "reference" in the form of a value. This value is the position in the header String array.
 
 ## What now ?
 
-Well, hopefully you now know everything you need to try and read Nif files yourself.
+Well, hopefully you now know everything you need to try and read NIF files yourself.
 
-Of course, there is several utils by the NifTool community already able to do that automatically:
- - NifSkope is the most known util to read Nif files.
- - PyFFI supports Nif files, and is used as part of the Belnder plugin
- - NifLib is a library made specifically to read and write Nif files, and is used as part of several tools (the 3DsMax and Maya plugins, Outfit Studio).
+Of course, there are several utils by the NifTool community already able to do that automatically:
+ - NifSkope is the most known util to read NIF files.
+ - PyFFI supports NIF files, and is used as part of the Blender plugin
+ - NifLib is a library made specifically to read and write NIF files, and is used as part of several tools (the 3dsMax and Maya plugins).
 
-But knowing how the Nif files works at a basic level is an useful skill when a new version comes out or when you try to decode unknown parts of the file.
+But knowing how NIF files works at a basic level is a useful skill when a new version comes out or when you try to decode unknown parts of the file.
 
 You can always refer to the full Nif.XML reference [[here|home]]
