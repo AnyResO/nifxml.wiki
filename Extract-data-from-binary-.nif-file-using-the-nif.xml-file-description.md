@@ -1,6 +1,4 @@
-# NIF File - how to extract data from the binary using the nif.xml file description.
-
-## Introduction
+# Introduction
 
 In this document, we will present how to read data from the Nif files.  
 It is assumed you have basic knowledge of low-level programmation : what a string is, what a byte is, what a condition is and what a variable is.
