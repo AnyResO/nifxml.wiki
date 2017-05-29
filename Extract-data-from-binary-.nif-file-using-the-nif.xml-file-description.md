@@ -7,7 +7,7 @@ In this document, we will present how to read data from NIF files.  It is assume
 We recommend to equip yourself with a hex editor first.  [HxD tool](https://mh-nexus.de/en/hxd/) is a free Windows tool to read such files. You can also consider [010](http://www.sweetscape.com/010editor/), which has a 30-day trial but adds several options such as templates (to define and parse a file's layout) or scripts (to automate tasks).
 
 If you use 010, you can find templates made for NIF files in the NifTools ecosystem.
- - [Figment's NIF templates](https://github.com/figment/010_nif)
+ - [jonwd7's NIF templates](https://github.com/jonwd7/0x6e6966746f6f6c73/tree/master/nif)
 
 ## Reading the NIF file
 
