@@ -42,10 +42,11 @@ Each _content_ is called a `member` of the compound or a `member` of the niobjec
 For this specific block, you'll first want to read the "HeaderString" `member`.  
 To find what an "HeaderString" is, go to the nif.xml file again and find the `basic` xml node with a "name" attribute of "HeaderString".  
 ```xml
-<basic name="HeaderString" count="0" niflibtype="HeaderString" nifskopetype="headerstring">
-	A variable length string that ends with a newline character (0x0A).  The string starts as follows depending on the version:
-	Version &lt;= 10.0.1.0:  &#039;NetImmerse File Format&#039;
-	Version &gt;= 10.1.0.0:  &#039;Gamebryo File Format&#039;
+<basic name="HeaderString" integral="false">
+    A variable length string that ends with a newline character (0x0A).  The string starts as follows depending on the version:
+
+    Version &lt;= 10.0.1.0:  'NetImmerse File Format'
+    Version &gt;= 10.1.0.0:  'Gamebryo File Format'
 </basic>
 ```
 
@@ -124,7 +125,7 @@ Here, the `ushort` `Num Block Types` is 7. We will read 7 array components.
 
 Each array component is of the following format :
 ```xml
-    <compound name="SizedString" niflibtype="string" nifskopetype="sizedstring">
+    <compound name="SizedString">
         A string of given length.
         <field name="Length" type="uint">The string length.</field>
         <field name="Value" type="char" arr1="Length">The string itself.</field>
@@ -177,9 +178,9 @@ There is also a `Block Type Index` array in the header :
 
 This array is a list of all the blocks in the file. Each member of this array is a "BlockTypeIndex" :
 ```xml
-<basic name="BlockTypeIndex" count="0" niflibtype="unsigned short" nifskopetype="blocktypeindex">
-	A 16-bit (signed?) integer, which is used in the header to refer to a particular object type in a object type string array.
-	The upper bit appears to be a flag used for PhysX block types.
+<basic name="BlockTypeIndex" integral="true" countable="false" size="2">
+    A 16-bit (signed?) integer, which is used in the header to refer to a particular object type in a object type string array.
+    The upper bit appears to be a flag used for PhysX block types.
 </basic>
 ```
 These values are in reality positions in the header array.
