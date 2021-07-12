@@ -110,7 +110,7 @@ The `<basic>` tag specifies a new simple data type, one that holds just one piec
 | Name             | Format  | Description     |
 |------------------|---------|-----------------------------------------------------------------|
 | **name**         | text    | This is the name of this basic data type. It is used to refer to this type in other tags. |
-| **count**        | integer | This determines whether a basic data type can be used as a count. Only data types that store integers can be used as a count. 1 is true, 0 is false.                    |
+| **countable**        | true/false | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store integers can be used as a count.
 | **niflibtype**   | text    | This is the name of the type in Niflib that this basic data type will be mapped to. Usually it is the same as the name. It doesn't have to exist as a basic tag.        |
 | **nifskopetype** | text    | This is the name of the type in NifSkope that this basic data type will be mapped to. Usually it is the same as the name. It must be the name of an existing basic tag. |
 
@@ -196,7 +196,7 @@ The `<compound>` tag defines a new data type which contains several instances of
 |----------------|---------|---------|
 | **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
 | **niflibtype** | text    | This is optional. Some special types are implemented by hand in Niflib to give them extra features. If this is the case, the name of the C++ class or struct is specified here. Normally you can ignore this. |
-| **generic** | integer | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
+| **generic** | true/false | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
 
 **Tags Which can appear inside this one:**
 
@@ -240,7 +240,7 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 | **ver**     | \#.\#.\#.\#      | Optional. An exact match to the Header version. This is identical to writing `vercond="Version == X.X.X.X"` or `ver1="X.X.X.X" ver2="X.X.X.X"` with the same version in both.                                                                                                                                                                                                                                                                                           |
 | **userver**     | integer      | Optional. An exact match to `User Version` in the Header.  This is identical to writing `vercond="User Version == N"`                                                                                                                                                                                                                                                                                           |
 | **userver2**     | integer      | Optional. An exact match to `User Version 2` in the Header.  This is identical to writing `vercond="User Version 2 == N"`                                                                                                                                                                                                                                                                            |
-| **binary**     | 0/1      | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            |
+| **binary**     | true/false      | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            |
 
 **Tags Which can appear inside this one:**
 
@@ -266,7 +266,7 @@ Determining the proper inheritence structure of Nif objects can be one of the fa
 | Name         | Format          | Description |
 |--------------|-----------------|-------------|
 | **name**     | text            | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
-| **abstract** | integer         | This determines whether this Nif object is abstract. 0 is false, 1 is true.                                                                                                                                                                                 |
+| **abstract** | true/false         | This determines whether this Nif object is abstract.                                                                                                                                                                                |
 | **inherit**  | Nif object name | The name of the Nif object that this one inherits from. All Nif objects inherit from another except NiObject, which is the basis for all other Nif objects.                                                                                                 |
 | **ver1**     | \#.\#.\#.\#     | Optional. The earliest Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the earliest Nif files.                                                                                     |
 | **ver2**     | \#.\#.\#.\#     | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files.                                                                                      |
