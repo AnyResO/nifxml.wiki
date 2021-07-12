@@ -37,12 +37,12 @@ Every XML file starts with a basic heading.  Following is the heading for the Ni
 Also, like in HTML, plain text can appear between the start and end version of a tag.  Similarly, plain text enclosed in NifTools XML tags contains the human readable documentation about what this Nif structure does.  This is completely plain text... no HTML tags are allowed.  Here's an example:
 
 ```xml
-    <add name="Name" type="string">
+    <field name="Name" type="string">
         Name of this object. This is also the name of the action associated with this file.
         For instance, if the original Nif file is called `demon.nif` and this
         animation file contains an attack sequence, then the file would be called
         `demon_attack1.kf` and this field would contain the string `attack1`.
-    </add>
+    </field>
 ```
 
 There are also certain characters which are not allowed in XML plain text.  These must be replaced with special codes.  Some examples:
@@ -188,7 +188,7 @@ The `<bitflags>` tag is a specialization of an `<enum>` which allows for the typ
 ```
 
 ### `<compound>`
-The `<compound>` tag defines a new data type which contains several instances of other data types.  Compounds are analogous to C/C++ structs or classes in that they contain several variables in a certain order.  These other data types can be specified in preceding `<basic>`, `<enum>`, or other `<compound>` tags.  Basically, a compound data type is like a list of data that will be found in a Nif file in the order given.  It is useful to create a compound when a complex part of another data type is repeated many times, such as in an array.  The compound tag should contain a plain text description in addition to any `<add>` tags to document its purpose.
+The `<compound>` tag defines a new data type which contains several instances of other data types.  Compounds are analogous to C/C++ structs or classes in that they contain several variables in a certain order.  These other data types can be specified in preceding `<basic>`, `<enum>`, or other `<compound>` tags.  Basically, a compound data type is like a list of data that will be found in a Nif file in the order given.  It is useful to create a compound when a complex part of another data type is repeated many times, such as in an array.  The compound tag should contain a plain text description in addition to any `<field>` tags to document its purpose.
 
 **Attributes:**
 
@@ -200,30 +200,30 @@ The `<compound>` tag defines a new data type which contains several instances of
 
 **Tags Which can appear inside this one:**
 
-`<add>`
+`<field>`
 
 **Example:**
 
 ```xml
     <compound name="LODRange">
         The distance range where a specific level of detail applies.
-        <add name="Near Extent" type="float">Beginning of range.</add>
-        <add name="Far Extent" type="float">End of Range.</add>
+        <field name="Near Extent" type="float">Beginning of range.</field>
+        <field name="Far Extent" type="float">End of Range.</field>
     </compound>
 ```
 
-### `<add>`
-The `<add>` tag is used to add a variable to a `<compound>` or `<niobject>` tag.  Like a declaration within a class or struct in C++, this new variable has a name and a storage type.  A description should also be added between the beginning and end tag to describe the purpose of this attribute.  As the name 'add' implies, these tags are considered sequentially and should be placed in the same order that these pieces of data appear in a Nif file.
+### `<field>`
+The `<field>` tag is used to add a variable to a `<compound>` or `<niobject>` tag.  Like a declaration within a class or struct in C++, this new variable has a name and a storage type.  A description should also be added between the beginning and end tag to describe the purpose of this attribute.  These tags are considered sequentially and should be placed in the same order that these pieces of data appear in a Nif file.
 
-The `<add>` tag also has a few extra features that make it a bit more complex than other tags.  Not only can it be used to specify a single piece of data, but it can be used to define a 1 or 2 dimensional array of the same data as well.  The size of these arrays can be fixed, or can come from a preceding variable by name.  Most programmers will recognize this concept.
+The `<field>` tag also has a few extra features that make it a bit more complex than other tags.  Not only can it be used to specify a single piece of data, but it can be used to define a 1 or 2 dimensional array of the same data as well.  The size of these arrays can be fixed, or can come from a preceding variable by name.  Most programmers will recognize this concept.
 
 A variable can also have a template type specified.  A template is a way, in C++, to have a single generic set of code apply to many different types.  The biggest example of this in the Nif format is the Ref type, which points to another object somewhere else in the file.  It's important to know what kind of object can be referenced here, so in addition to specifying the type, Ref, we also specify the template, say "NiNode."  There are few other examples of templates, and you probably won't have to worry too much about them.
 
-The Nif format also changes with time.  Some variables disappear or move to another location, while new ones crop up all the time, often between existing ones.  To take care of this, the add tag has attributes to specify the beginning and end version where that variable appears.  Also, if you add a variable with the same name and type, but different version spans, it is considered to be the same variable for the purposes of Niflib.  Only the order it is written to the file changes.
+The Nif format also changes with time.  Some variables disappear or move to another location, while new ones crop up all the time, often between existing ones.  To take care of this, the field tag has attributes to specify the beginning and end version where that variable appears.  Also, if you add a variable with the same name and type, but different version spans, it is considered to be the same variable for the purposes of Niflib.  Only the order it is written to the file changes.
 
 There are also many times when the existence of one variable is conditional on the value of a preceding one.  To allow for this, a syntax using boolean operators can refer back to previous variables by name.  If the condition ends up true, the variable is read or written from the file, if not it isn't.
 
-Finally, to make things easier on everyone, it is often a good idea to have default settings.  This way, new objects created with Niflib or NifSkope can be used right away without lengthy, repetitive setup routines.  The add tag allows for this as well.
+Finally, to make things easier on everyone, it is often a good idea to have default settings.  This way, new objects created with Niflib or NifSkope can be used right away without lengthy, repetitive setup routines.  The field tag allows for this as well.
 
 **Attributes:**
 
@@ -249,13 +249,13 @@ None.
 **Example:**
 
 ```xml
-    <add name="Triangles" type="Triangle" arr1="Num Triangles" cond="Num Strips == 0">
+    <field name="Triangles" type="Triangle" arr1="Num Triangles" cond="Num Strips == 0">
         The triangles.
-    </add>
+    </field>
 ```
 
 ## `<niobject>`
-The `<niobject>` tag defines a new Nif objects.  These are the core building blocks of a Nif file.  Like compounds, they can contain `<add>` tags which insert new variables, but unlike compounds, they can inherit from each other.  When one Nif object inherits from another, it gains all its variables, and any new variables added appear below these.  For example, NiObjectNET has the Name variable, and NiAVObject inherits from NiObjectNET.  While the `<niobject>` tag for NiAVObject makes no mention of the Name variable, all NiAVObject objects start with the Name variable that they inherited from NiObjectNET.  Sometimes a `<niobject>` will have no `<add>` tags in it at all; all its variables coming from its ancestors.
+The `<niobject>` tag defines a new Nif objects.  These are the core building blocks of a Nif file.  Like compounds, they can contain `<field>` tags which insert new variables, but unlike compounds, they can inherit from each other.  When one Nif object inherits from another, it gains all its variables, and any new variables added appear below these.  For example, NiObjectNET has the Name variable, and NiAVObject inherits from NiObjectNET.  While the `<niobject>` tag for NiAVObject makes no mention of the Name variable, all NiAVObject objects start with the Name variable that they inherited from NiObjectNET.  Sometimes a `<niobject>` will have no `<field>` tags in it at all; all its variables coming from its ancestors.
 
 The name of a `<niobject>` tag should be taken directly from a Nif file whenever possible.  These are non-abstract types... in other words you're allowed to use these types in a Nif file.  Abstract types, on the other hand, are only used as ancestors, and can not actually appear in Nif files.  Whenever possible, the names of these should be determined from the SSG command in Morrowind or Oblivion.  If we must invent a name ourselves for an abstract type, we previx it with a capital A.
 
@@ -273,7 +273,7 @@ Determining the proper inheritence structure of Nif objects can be one of the fa
 
 **Tags Which can appear inside this one:**
 
-`<add>`
+`<field>`
 
 **Example:**
 
