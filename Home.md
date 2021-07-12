@@ -196,7 +196,7 @@ The `<compound>` tag defines a new data type which contains several instances of
 |----------------|---------|---------|
 | **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
 | **niflibtype** | text    | This is optional. Some special types are implemented by hand in Niflib to give them extra features. If this is the case, the name of the C++ class or struct is specified here. Normally you can ignore this. |
-| **istemplate** | integer | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
+| **generic** | integer | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
 
 **Tags Which can appear inside this one:**
 
