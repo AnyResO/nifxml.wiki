@@ -22,9 +22,9 @@ To read the header, go to the nif.xml file and search for the "compound" object 
 ```xml
 <compound name="Header">
 	The NIF file header.
-	<add name="Header String" type="HeaderString">[...]</add>
-	<add name="Copyright" type="LineString" arr1="3" ver2="3.1" />
-	<add name="Version" type="FileVersion" default="0x04000002" ver1="3.3.0.13">[...]</add>
+	<field name="Header String" type="HeaderString">[...]</field>
+	<field name="Copyright" type="LineString" arr1="3" ver2="3.1" />
+	<field name="Version" type="FileVersion" default="0x04000002" ver1="3.3.0.13">[...]</field>
 	[...]
 </compound>
 ```
@@ -76,9 +76,9 @@ Let's go back to our example header. We had the HeaderString `Gamebryo File Form
 ```xml
 <compound name="Header">
 	The NIF file header.
-	<add name="Header String" type="HeaderString">[...]</add>
-	<add name="Copyright" type="LineString" arr1="3" ver2="3.1" />
-	<add name="Version" type="FileVersion" default="0x04000002" ver1="3.3.0.13">[...]</add>
+	<field name="Header String" type="HeaderString">[...]</field>
+	<field name="Copyright" type="LineString" arr1="3" ver2="3.1" />
+	<field name="Version" type="FileVersion" default="0x04000002" ver1="3.3.0.13">[...]</field>
 	[...]
 </compound>
 ```  
@@ -88,7 +88,7 @@ Because 20.2.0.7 > 3.1, the version condition isn't met.
 
 Therefore, we don't read the `Copyright` member.
 
-However, we will read the next member, `<add name="Version" type="FileVersion" default="0x04000002" ver1="3.3.0.13">[...]</add>`, as its version check (`ver1` < `version`) is met by our current version.
+However, we will read the next member, `<field name="Version" type="FileVersion" default="0x04000002" ver1="3.3.0.13">[...]</field>`, as its version check (`ver1` < `version`) is met by our current version.
 
 ### Arrays
 
@@ -102,10 +102,10 @@ Let's go further into the header :
 ```xml
 <compound name="Header">
 	[...]
-	<add name="Num Block Types" type="ushort" ver1="10.0.1.0">[...]</add>
-	<add name="Block Types" type="SizedString" arr1="Num Block Types" ver1="10.0.1.0">[...]</add>
-	<add name="Block Type Index" type="BlockTypeIndex" arr1="Num Blocks" ver1="10.0.1.0">[...]</add>
-	<add name="Block Size" type="uint" arr1="Num Blocks" ver1="20.2.0.7">[...]</add>
+	<field name="Num Block Types" type="ushort" ver1="10.0.1.0">[...]</field>
+	<field name="Block Types" type="SizedString" arr1="Num Block Types" ver1="10.0.1.0">[...]</field>
+	<field name="Block Type Index" type="BlockTypeIndex" arr1="Num Blocks" ver1="10.0.1.0">[...]</field>
+	<field name="Block Size" type="uint" arr1="Num Blocks" ver1="20.2.0.7">[...]</field>
 	[...]
 </compound>
 ```
@@ -126,8 +126,8 @@ Each array component is of the following format :
 ```xml
     <compound name="SizedString" niflibtype="string" nifskopetype="sizedstring">
         A string of given length.
-        <add name="Length" type="uint">The string length.</add>
-        <add name="Value" type="char" arr1="Length">The string itself.</add>
+        <field name="Length" type="uint">The string length.</field>
+        <field name="Value" type="char" arr1="Length">The string itself.</field>
     </compound>
 ```
 The structure of an array 'component' is therefore a `Length` value, which according to the beginning of the file is a 32-bits (4-bytes) number.  
@@ -157,8 +157,8 @@ In the header, we already saw there is a `Block Types` array:
 ```xml
 <compound name="Header">
 	[...]
-	<add name="Num Block Types" type="ushort" ver1="10.0.1.0">[...]</add>
-	<add name="Block Types" type="SizedString" arr1="Num Block Types" ver1="10.0.1.0">[...]</add>
+	<field name="Num Block Types" type="ushort" ver1="10.0.1.0">[...]</field>
+	<field name="Block Types" type="SizedString" arr1="Num Block Types" ver1="10.0.1.0">[...]</field>
 	[...]
 </compound>
 ```
@@ -168,9 +168,9 @@ There is also a `Block Type Index` array in the header :
 ```xml
 <compound name="Header">
 	[...]
-	<add name="Num Blocks" type="ulittle32" ver1="3.3.0.13">[...]</add>
+	<field name="Num Blocks" type="ulittle32" ver1="3.3.0.13">[...]</field>
 	[...]
-	<add name="Block Type Index" type="BlockTypeIndex" arr1="Num Blocks" ver1="10.0.1.0">[...]</add>
+	<field name="Block Type Index" type="BlockTypeIndex" arr1="Num Blocks" ver1="10.0.1.0">[...]</field>
 	[...]
 </compound>
 ```
