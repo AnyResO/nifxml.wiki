@@ -75,7 +75,7 @@ Attributes:
 
 **Tags Which can appear inside this one:**
 
-`<version>`, `<basic>`, `<enum>`, `<bitflags>`, `<compound>`, and `<niobject>`
+`<version>`, `<module>`, `<token>`, `<basic>`, `<enum>`, `<bitflags>`, `<bitfield>`, `<compound>`, and `<niobject>`
 
 **Example:**
 
@@ -84,13 +84,17 @@ Attributes:
 ```
 
 ## `<version>`
-The `<version>` tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version.
+The `<version>` tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version. When that `<version>` is the default for a game, that game will be surrounded by double curly brackets ``{{}}`. For expansive explanation/discussion, see [#69](https://github.com/niftools/nifxml/issues/69).
 
 Attributes:
 
 | Name    | Format      | Description                                             |
 |---------|-------------|---------------------------------------------------------|
+| **id**  | V\#\_\#\_\#\_\#, but can be any text | Unique identifier for this combination of version, user version and bsver. Generally speaking, this is `V`, followed by the `num` attribute (but with the dots replaced by underscores). If `user version` and `bsver` are specified for this tag, they may follow after a double underscore, or a game abbreviation if that is more appropriate.|
 | **num** | \#.\#.\#.\# | The Nif version to be flagged as supported by NifSkope. |
+| **custom**| true/false| If this attribute is true, it denotes that it is not an official Gamebryo version and has customization of one or more blocks. If `user` or `bsver` is specified, this is assumed to be true.|
+| **user** | integer    | User version for this version id.|
+| **bsver**| integer    | Bethesda-specific extra user version for this version id.|
 
 **Tags Which can appear inside this one:**
 
@@ -110,7 +114,7 @@ The `<basic>` tag specifies a new simple data type, one that holds just one piec
 | Name             | Format  | Description     |
 |------------------|---------|-----------------------------------------------------------------|
 | **name**         | text    | This is the name of this basic data type. It is used to refer to this type in other tags. |
-| **countable**        | true/false | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store integers can be used as a count.
+| **countable**    | true/false | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store integers can be used as a count.
 
 **Tags Which can appear inside this one:**
 
