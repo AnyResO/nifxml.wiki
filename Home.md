@@ -54,6 +54,12 @@ There are also certain characters which are not allowed in XML plain text.  Thes
 | `>`         | &amp;gt;          |
 | `&`         | &amp;amp;         |
 
+Some attributes may accept lists of things (for example integers or strings). In this case, they are space-separated. So an example of an attribute with a list of strings would look like this:
+
+```xml
+<sometag attr="string1 string2 string3" />
+```
+
 # Organization
 
 The Nif XML file is divided into sections based around the five main tags. These are; `<version>`, `<basic>`, `<enum>`, `<bitflags>`, `<compound>`, and `<niobject>`. At the top of each section is an XML comment. Just like in HTML, a comment is text that is ignored by the program reading the XML file.  
@@ -84,7 +90,7 @@ Attributes:
 ```
 
 ## `<version>`
-The `<version>` tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version. When that `<version>` is the default for a game, that game will be surrounded by double curly brackets ``{{}}`. For expansive explanation/discussion, see [#69](https://github.com/niftools/nifxml/issues/69).
+The `<version>` tag is a hint to NifSkope about which versions of the Nif format we currently support.  Basically, if you try to open a file of a version that doesn't have a tag, NifSkope will tell you that that version is not supported.  Adding a version tag makes that error message go away so you can start figuring out any other changes you might have to make so that all the files from that new version number can be opened.  For informational purposes, each version tag contains description text which lists the games that are known to use that version. When that `<version>` is the default for a game, that game will be surrounded by double curly brackets `{{}}`. For expansive explanation/discussion, see [#69](https://github.com/niftools/nifxml/issues/69).
 
 Attributes:
 
@@ -92,9 +98,11 @@ Attributes:
 |---------|-------------|---------------------------------------------------------|
 | **id**  | V\#\_\#\_\#\_\#, but can be any text | Unique identifier for this combination of version, user version and bsver. Generally speaking, this is `V`, followed by the `num` attribute (but with the dots replaced by underscores). If `user version` and `bsver` are specified for this tag, they may follow after a double underscore, or a game abbreviation if that is more appropriate.|
 | **num** | \#.\#.\#.\# | The Nif version to be flagged as supported by NifSkope. |
+| **supported**| true/false | False if the XML does not fully support reading of this version. |
+| **user** | list of integers | User version for this version id.|
+| **bsver**| list of integers | Bethesda-specific extra user version for this version id.|
 | **custom**| true/false| If this attribute is true, it denotes that it is not an official Gamebryo version and has customization of one or more blocks. If `user` or `bsver` is specified, this is assumed to be true.|
-| **user** | integer    | User version for this version id.|
-| **bsver**| integer    | Bethesda-specific extra user version for this version id.|
+| **ext**  | list of strings | Any custom NIF extensions associated with this version (e.g. `.bto` and `.btr` files can both be read as nifs).|
 
 **Tags Which can appear inside this one:**
 
@@ -107,14 +115,18 @@ None.
 ```
 
 ### `<basic>`
-The `<basic>` tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags.
+The `<basic>` tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags. For expansive explanation/discussion of the tags, see [#76](https://github.com/niftools/nifxml/issues/76).
 
 **Attributes:**
 
-| Name             | Format  | Description     |
-|------------------|---------|-----------------------------------------------------------------|
-| **name**         | text    | This is the name of this basic data type. It is used to refer to this type in other tags. |
-| **countable**    | true/false | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store integers can be used as a count.
+| Name             | Format      | Description                                             |
+|------------------|-------------|---------------------------------------------------------|
+| **name**         | text        | This is the name of this basic data type. It is used to refer to this type in other tags. |
+| **boolean**      | true/false  | Whether it is a data type that can be used as a boolean.|
+| **integral**     | true/false  | This determines whether it is a data type that can be added (bit-wise, i.e. floats do not have integral=true)|
+| **countable**    | true/false  | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store unsigned integers can be used as a count. Is implied to be false if integral is false.|
+| **size**         | integer     | How large this data type is in bytes.|
+| **convertible**  | list of strings | What other basic types this converts to without losing data.|
 
 **Tags Which can appear inside this one:**
 
