@@ -62,7 +62,7 @@ Some attributes may accept lists of things (for example integers or strings). In
 
 # Organization
 
-The Nif XML file is divided into sections based around the five main tags. These are; `<version>`, `<basic>`, `<enum>`, `<bitflags>`, `<compound>`, and `<niobject>`. At the top of each section is an XML comment. Just like in HTML, a comment is text that is ignored by the program reading the XML file.  
+The Nif XML file is divided into sections based around the five main tags. These are; `<version>`, `<basic>`, `<enum>`, `<bitflags>`, `<bitfield>`, `<compound>`, and `<niobject>`. At the top of each section is an XML comment. Just like in HTML, a comment is text that is ignored by the program reading the XML file.  
 
 For example:
 `<!--This text is for informational use and will be ignored by parsers-->`
@@ -185,9 +185,61 @@ None.
    <option value="0" name="ANIMAL_DRAGON">Indicates that this object is a dragon.</option>
 ```
 
+### `<bitfield>`
+
+The `<bitfield>` tag denotes a data type spans 1 or more bytes, but which actually contains sub-fields, each of which can have their own data type and size (including sizes which are not whole bytes).
+
+**Attributes:**
+
+| Name        | Format | Description  |
+|-------------|--------|-------------------------------------------------------------|
+| **name**    | text   | This is the name of this bitfield data type. It is used to refer to this type in other tags.|                                             
+| **storage** | text   | This specifies the data type used to store the value of the bitfield in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a `<basic>` tag somewhere else in the file. |
+
+**Tags Which can appear inside this one:**
+
+`<member>`
+
+**Example:**
+
+```xml
+    <bitfield name="TimeControllerFlags" storage="ushort">
+        Flags for NiTimeController
+        <member width="1" pos="0" mask="0x0001" name="Anim Type" type="AnimType" />
+        <member width="2" pos="1" mask="0x0006" name="Cycle Type" type="CycleType" default="CYCLE_CLAMP" />
+        <member width="1" pos="3" mask="0x0008" name="Active" type="bool" default="1" />
+        <member width="1" pos="4" mask="0x0010" name="Play Backwards" type="bool" />
+        <member width="1" pos="5" mask="0x0020" name="Manager Controlled" type="bool" />
+        <member width="1" pos="6" mask="0x0040" name="Compute Scaled Time" type="bool" default="1" />
+        <member width="1" pos="7" mask="0x0080" name="Forced Update" type="bool" />
+    </bitfield>
+```
+
+### `<member>`
+
+The `<member>` tag is used to describe a part of a bitfield data type. It specifies exactly which bits of the bitfield belong to a specific sub-field, what that sub-field should be named and what kind of data are stored in there.
+
+**Attributes:**
+
+| Name      | Format  | Description  |
+|-----------|---------|--------|
+| **width** | integer | This is the number of bits that this member takes up in the bitfield. |
+| **pos**   | integer | This is the bit where this sub-field starts in the bitfield, counting from the right, where the right-most bit is bit 0. |
+| **mask**  | hexadecimal, preceded by 0x | This is a hexadecimal representation of all the bits in the bitfield belonging to this member. It is obtained from the binary representation of the same thing, where a 1 means that the bit in that location belongs to the member. The mask can also be inferred from the `width` and `pos` attributes. |
+| **name**  | text    | This is the name of this member. |
+| **type**  | text    | This is the name of the type which this member uses. This type can normally be larger than what would fit in the bits covered by this member. In the example below, the "CycleType" type is used in a member which covers only two bits, even though CycleType is normally stored as a uint (which takes up 32 bits).|
+
+**Example:**
+
+```xml
+    <member width="2" pos="1" mask="0x0006" name="Cycle Type" type="CycleType" default="CYCLE_CLAMP" />
+```
+
 ### `<bitflags>`
 
-The `<bitflags>` tag is a specialization of an `<enum>` which allows for the type to hold multiple options instead of just one.  The syntax is identical except for the tag name, so please refer to the above `<enum>` documentation.  What differs is the semantics of the `<option>`, specifically the `value` attribute. The integral value of each option is not the value but `2^value`.
+The `<bitflags>` tag can be seen in two different ways.
+1. It is specialization of an `<enum>` which allows for the type to hold multiple options instead of just one.  The syntax is identical except for the tag name, so please refer to the above `<enum>` documentation.  What differs is the semantics of the `<option>`, specifically the `bit` attribute. The integral `value` of each option is not the value but `2^bit`.
+2. It is a specialization of the `<bitfield>`, which uses the `<option>` tag instead of member. `width` is implied to be 1 and `type` is implied to be "bool" for every option, and `bit` is the equivalent of the `pos` attribute.
 
 **Example:**
 
@@ -195,9 +247,9 @@ The `<bitflags>` tag is a specialization of an `<enum>` which allows for the typ
     <!-- BitFlagsType can hold the value 0, 1, 2, 4 and also 3 (A+B), 5 (A+C), 6 (B+C), 7 (A+B+C)  -->
     <bitflags name="BitflagsType" storage="uint">
         Specifies a type of choice.
-        <option value="0" name="CHOICE_A" /> <!-- 2^0 = 1 -->
-        <option value="1" name="CHOICE_B" /> <!-- 2^1 = 2 -->
-        <option value="2" name="CHOICE_C" /> <!-- 2^2 = 4 -->
+        <option bit="0" name="CHOICE_A" /> <!-- 2^0 = 1 -->
+        <option bit="1" name="CHOICE_B" /> <!-- 2^1 = 2 -->
+        <option bit="2" name="CHOICE_C" /> <!-- 2^2 = 4 -->
     </bitflags>
 ```
 
