@@ -114,6 +114,50 @@ None.
     <version num="20.0.0.4">Civilization IV, Oblivion</version>
 ```
 
+### `<token>`
+The `<token>` tag can be used for simple text replacement on attributes within the XML, to make it more humanly readable. Tokens which use other tokens 
+as their replacement string must be specified before the tokens they use, because these replacements are done sequentially - so the first tokens are evaluated and replaced, which puts the new tokens in, and only then are those new tokens evaluated and replaced.
+
+**Attributes:**
+| Name             | Format      | Description                                             |
+|------------------|-------------|---------------------------------------------------------|
+| **name**         | text        | This is the name of this token. It needs to be used as the tag for the children of this token (rather than the standard tags).|
+| **attrs**        | list of strings | The attributes where this token is used. |
+
+**Tags which can appear inside this one:**
+
+Whatever was used for the `name` atrribute of the token (not an existing tag).
+
+**Example:**
+
+```xml
+    <token name="operator" attrs="length width">
+        <operator token="#ADD#" string="+" />
+        <operator token="#SUB#" string="-" />
+        <operator token="#MUL#" string="*" />
+        <operator token="#DIV#" string="/" />
+    </token>
+```
+
+### `<token name>`
+NOTE: `token name` IS NOT A REAL TAG. Rather, here in the documentation it is a stand-in for the name which you give a token, which determines what the tag is called that you can use inside the token.
+
+**Attributes:**
+| Name             | Format      | Description                                             |
+|------------------|-------------|---------------------------------------------------------|
+| **token**        | text        | Text that this token will replace. |
+| **string**       | text        | Text that it will be replaced by.  |
+
+**Tags which can appear inside this one:**
+
+None
+
+**Example:**
+
+```xml
+    <operator token="#ADD#" string="+" />
+```
+
 ### `<basic>`
 The `<basic>` tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags. For expansive explanation/discussion of the tags, see [#76](https://github.com/niftools/nifxml/issues/76).
 
