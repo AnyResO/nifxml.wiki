@@ -169,7 +169,7 @@ The `<basic>` tag specifies a new simple data type, one that holds just one piec
 | **boolean**      | true/false  | Whether it is a data type that can be used as a boolean.|
 | **integral**     | true/false  | This determines whether it is a data type that can be added (bit-wise, i.e. floats do not have integral=true)|
 | **countable**    | true/false  | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store unsigned integers can be used as a count. Is implied to be false if integral is false.|
-| **size**         | integer     | How large this data type is in bytes.|
+| **size**         | integer     | How large this data type is in bytes. |
 | **convertible**  | list of strings | What other basic types this converts to without losing data.|
 
 **Tags Which can appear inside this one:**
@@ -193,6 +193,8 @@ The `<enum>` tag specifies a data type which consists of a list of options.  Eac
 |-------------|--------|-------------------------------------------------------------|
 | **name**    | text   | This is the name of this enum data type. It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.                                                          |
 | **storage** | text   | This specifies the data type used to store the enum value in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a `<basic>` tag somewhere else in the file. |
+| **ver1**    | \#.\#.\#.\#      | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files. |
+| **versions**| list of version IDs | Optional. This specifies which versions this element can appear in. |
 
 **Tags Which can appear inside this one:**
 
@@ -239,6 +241,7 @@ The `<bitfield>` tag denotes a data type spans 1 or more bytes, but which actual
 |-------------|--------|-------------------------------------------------------------|
 | **name**    | text   | This is the name of this bitfield data type. It is used to refer to this type in other tags.|                                             
 | **storage** | text   | This specifies the data type used to store the value of the bitfield in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a `<basic>` tag somewhere else in the file. |
+| **versions**| list of version IDs | Optional. This specifies which versions this element can appear in. |
 
 **Tags Which can appear inside this one:**
 
@@ -305,7 +308,8 @@ The `<compound>` tag defines a new data type which contains several instances of
 | Name           | Format  | Description    |
 |----------------|---------|---------|
 | **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
-| **generic** | true/false | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
+| **generic**    | true/false | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
+| **versions**   | list of version IDs | Optional. This specifies which versions this element can appear in. |
 
 **Tags Which can appear inside this one:**
 
@@ -343,10 +347,10 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 | **arr1**     | integer/var name | This is the optional first array dimension for this variable/attribute. It can either be an integer or the name of a preceding count type variable.                                                                                                                                                                                                                                                                                           |
 | **arr2**     | integer/var name | This is the optional second array dimension for this variable/attribute. arr1 must be specified for arr2 to be given a value. It can either be an integer or the name of a preceding count type variable.                                                                                                                                                                                                                                     |
 | **template** | type name        | This is the optional template type for this variable/attribute. It can be the name of a `<basic>`, `<enum>`, `<bitflags>`, `<compound>`, or `<niobject>` tag.                                                                                                                                                                                                                                                                                                       |
-| **cond**     | expression       | If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. The expressions follow C/C++ format and can include names of preceding variables.                                                                                                                                                                                                                                                  |
+| **cond**     | expression       | Optional. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. The expressions follow C/C++ format and can include names of preceding variables.                                                                                                                                                                                                                                                  |
 | **ver1**     | \#.\#.\#.\#      | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files.                                                                                                                                                                                                                                                                                              |
 | **ver2**     | \#.\#.\#.\#      | Optional. The last Nif file version where this variable appears. If absent, it is assumed that this variable appears in the most recent Nif files.                                                                                                                                                                                                                                                                                            |
-| **ver**     | \#.\#.\#.\#      | Optional. An exact match to the Header version. This is identical to writing `vercond="Version == X.X.X.X"` or `ver1="X.X.X.X" ver2="X.X.X.X"` with the same version in both.                                                                                                                                                                                                                                                                                           |
+| **versions** | list of version IDs | Optional. This specifies which versions this element can appear in. |
 | **binary**     | true/false      | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            |
 
 **Tags Which can appear inside this one:**
@@ -377,6 +381,7 @@ Determining the proper inheritence structure of Nif objects can be one of the fa
 | **inherit**  | Nif object name | The name of the Nif object that this one inherits from. All Nif objects inherit from another except NiObject, which is the basis for all other Nif objects.                                                                                                 |
 | **ver1**     | \#.\#.\#.\#     | Optional. The earliest Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the earliest Nif files.                                                                                     |
 | **ver2**     | \#.\#.\#.\#     | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files.                                                                                      |
+| **versions** | list of version IDs | Optional. Which versions this object is known to appear in. |
 
 **Tags Which can appear inside this one:**
 
