@@ -114,6 +114,20 @@ None.
     <version num="20.0.0.4">Civilization IV, Oblivion</version>
 ```
 
+### `<module>`
+
+**Attributes:**
+| Name             | Format      | Description                                             |
+|------------------|-------------|---------------------------------------------------------|
+| **name**         | text        | |
+| **priority**     | integer     | |
+| **depends **     | list of strings | |
+| **custom**       | true/false  |
+
+**Tags which can appear inside this one**
+
+None.
+
 ### `<token>`
 The `<token>` tag can be used for simple text replacement on attributes within the XML, to make it more humanly readable. Tokens which use other tokens 
 as their replacement string must be specified before the tokens they use, because these replacements are done sequentially - so the first tokens are evaluated and replaced, which puts the new tokens in, and only then are those new tokens evaluated and replaced.
@@ -126,7 +140,7 @@ as their replacement string must be specified before the tokens they use, becaus
 
 **Tags which can appear inside this one:**
 
-Whatever was used for the `name` atrribute of the token (not an existing tag).
+Whatever was used for the `name` atrribute of the token.
 
 **Example:**
 
@@ -169,6 +183,7 @@ The `<basic>` tag specifies a new simple data type, one that holds just one piec
 | **boolean**      | true/false  | Whether it is a data type that can be used as a boolean.|
 | **integral**     | true/false  | This determines whether it is a data type that can be added (bit-wise, i.e. floats do not have integral=true)|
 | **countable**    | true/false  | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store unsigned integers can be used as a count. Is implied to be false if integral is false.|
+| **generic**      | true/false  | |
 | **size**         | integer     | How large this data type is in bytes. |
 | **convertible**  | list of strings | What other basic types this converts to without losing data.|
 
@@ -193,7 +208,9 @@ The `<enum>` tag specifies a data type which consists of a list of options.  Eac
 |-------------|--------|-------------------------------------------------------------|
 | **name**    | text   | This is the name of this enum data type. It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.                                                          |
 | **storage** | text   | This specifies the data type used to store the enum value in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a `<basic>` tag somewhere else in the file. |
-| **ver1**    | \#.\#.\#.\#      | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files. |
+| **module**  | text   ||
+| **prefix**  | text   ||
+| **ver1**    | text   | Optional. The first Nif file version ID where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files. |
 | **versions**| list of version IDs | Optional. This specifies which versions this element can appear in. |
 
 **Tags Which can appear inside this one:**
@@ -269,12 +286,13 @@ The `<member>` tag is used to describe a part of a bitfield data type. It specif
 **Attributes:**
 
 | Name      | Format  | Description  |
-|-----------|---------|--------|
+|-----------|---------|--------------|
 | **width** | integer | This is the number of bits that this member takes up in the bitfield. |
 | **pos**   | integer | This is the bit where this sub-field starts in the bitfield, counting from the right, where the right-most bit is bit 0. |
 | **mask**  | hexadecimal, preceded by 0x | This is a hexadecimal representation of all the bits in the bitfield belonging to this member. It is obtained from the binary representation of the same thing, where a 1 means that the bit in that location belongs to the member. The mask can also be inferred from the `width` and `pos` attributes. |
 | **name**  | text    | This is the name of this member. |
 | **type**  | text    | This is the name of the type which this member uses. This type can normally be larger than what would fit in the bits covered by this member. In the example below, the "CycleType" type is used in a member which covers only two bits, even though CycleType is normally stored as a uint (which takes up 32 bits).|
+| **default** | depends on type | Optional. Default value of this option |
 
 **Example:**
 
@@ -306,10 +324,15 @@ The `<compound>` tag defines a new data type which contains several instances of
 **Attributes:**
 
 | Name           | Format  | Description    |
-|----------------|---------|---------|
+|----------------|---------|----------------|
 | **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
 | **generic**    | true/false | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
+| **size**       | integer | Optional. Size of this compound in bytes, only used if that remains constant in all situations. |
+| **convertible**| text ||
 | **versions**   | list of version IDs | Optional. This specifies which versions this element can appear in. |
+| **ver1**       |||
+| **ver2**       |||
+| **module**     | text    | |
 
 **Tags Which can appear inside this one:**
 
@@ -350,11 +373,12 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 | **cond**     | expression       | Optional. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. The expressions follow C/C++ format and can include names of preceding variables.                                                                                                                                                                                                                                                  |
 | **ver1**     | \#.\#.\#.\#      | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files.                                                                                                                                                                                                                                                                                              |
 | **ver2**     | \#.\#.\#.\#      | Optional. The last Nif file version where this variable appears. If absent, it is assumed that this variable appears in the most recent Nif files.                                                                                                                                                                                                                                                                                            |
-| **binary**     | true/false      | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            |
+| **binary**   | true/false       | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            | **default**  | value            | Optional.
+|
 
 **Tags Which can appear inside this one:**
 
-None.
+`<default>`
 
 **Example:**
 
@@ -363,6 +387,15 @@ None.
         The triangles.
     </field>
 ```
+
+### `<default>`
+
+**Attributes:**
+| Name           | Format  | Description    |
+|----------------|---------|----------------|
+| **type**       | text    | |
+| **value**      | text    | |
+| **versions**   | list of version IDs |
 
 ## `<niobject>`
 The `<niobject>` tag defines a new Nif objects.  These are the core building blocks of a Nif file.  Like compounds, they can contain `<field>` tags which insert new variables, but unlike compounds, they can inherit from each other.  When one Nif object inherits from another, it gains all its variables, and any new variables added appear below these.  For example, NiObjectNET has the Name variable, and NiAVObject inherits from NiObjectNET.  While the `<niobject>` tag for NiAVObject makes no mention of the Name variable, all NiAVObject objects start with the Name variable that they inherited from NiObjectNET.  Sometimes a `<niobject>` will have no `<field>` tags in it at all; all its variables coming from its ancestors.
@@ -381,6 +414,7 @@ Determining the proper inheritence structure of Nif objects can be one of the fa
 | **ver1**     | \#.\#.\#.\#     | Optional. The earliest Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the earliest Nif files.                                                                                     |
 | **ver2**     | \#.\#.\#.\#     | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files.                                                                                      |
 | **versions** | list of version IDs | Optional. Which versions this object is known to appear in. |
+| **module**     | text    | |
 
 **Tags Which can appear inside this one:**
 
