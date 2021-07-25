@@ -116,17 +116,25 @@ None.
 
 ### `<module>`
 
+The `<module>` tag defines modules, which can be used for organizing various other tags. They do not express any functional differences, but may be used to organize generated code. For more discussion about the rationale behind modules, see [issue 72](https://github.com/niftools/nifxml/issues/72).
+
 **Attributes:**
 | Name             | Format      | Description                                             |
 |------------------|-------------|---------------------------------------------------------|
-| **name**         | text        | |
-| **priority**     | integer     | |
-| **depends **     | list of strings | |
-| **custom**       | true/false  |
+| **name**         | text        | Name of the module. |
+| **priority**     | integer     | Used for explicit ordering of the modules. Lower numbers are older/broader categories. |
+| **depends**     | list of strings | Modules which this module depends on. |
+| **custom**       | true/false  | Whether blocks in this module are non-standard. |
 
 **Tags which can appear inside this one**
 
 None.
+
+**Example:**
+
+```xml
+    <module name="NiParticle" priority="50" depends="NiMain NiAnimation" />
+```
 
 ### `<token>`
 The `<token>` tag can be used for simple text replacement on attributes within the XML, to make it more humanly readable. Tokens which use other tokens 
@@ -180,10 +188,10 @@ The `<basic>` tag specifies a new simple data type, one that holds just one piec
 | Name             | Format      | Description                                             |
 |------------------|-------------|---------------------------------------------------------|
 | **name**         | text        | This is the name of this basic data type. It is used to refer to this type in other tags. |
-| **boolean**      | true/false  | Whether it is a data type that can be used as a boolean.|
-| **integral**     | true/false  | This determines whether it is a data type that can be added (bit-wise, i.e. floats do not have integral=true)|
+| **boolean**      | true/false  | Whether it is a data type that can be used as a boolean. |
+| **integral**     | true/false  | This determines whether it is a data type that can be added (bit-wise, i.e. floats do not have integral=true). |
 | **countable**    | true/false  | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store unsigned integers can be used as a count. Is implied to be false if integral is false.|
-| **generic**      | true/false  | |
+| **generic**      | true/false  | Optional. Only true for Ref and Ptr (the two types that point to a block after and before this one, respectively). |
 | **size**         | integer     | How large this data type is in bytes. |
 | **convertible**  | list of strings | What other basic types this converts to without losing data.|
 
@@ -208,9 +216,9 @@ The `<enum>` tag specifies a data type which consists of a list of options.  Eac
 |-------------|--------|-------------------------------------------------------------|
 | **name**    | text   | This is the name of this enum data type. It is used to refer to this type in other tags and will be the name of the C++ enum in Niflib.                                                          |
 | **storage** | text   | This specifies the data type used to store the enum value in the Nif file. Generally, this will be uint, ushort, or byte. It must exist as the name of a `<basic>` tag somewhere else in the file. |
-| **module**  | text   ||
-| **prefix**  | text   ||
-| **ver1**    | text   | Optional. The first Nif file version ID where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files. |
+| **module**  | text   | Optional. Which module this belongs to. |
+| **prefix**  | text   | Optional. Used to be able to separate out and access the values of the option of every enum option without the names conflicting. |
+| **ver1**    | version ID | Optional. The first Nif file version ID where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files. |
 | **versions**| list of version IDs | Optional. This specifies which versions this element can appear in. |
 
 **Tags Which can appear inside this one:**
@@ -326,13 +334,13 @@ The `<compound>` tag defines a new data type which contains several instances of
 | Name           | Format  | Description    |
 |----------------|---------|----------------|
 | **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
-| **generic**    | true/false | Optional. This determines whether this compound can be used as a template for various types. 0 is false, 1 is true. If absent, false is assumed. |
+| **generic**    | true/false | Optional. This determines whether this compound can be used as a template for various types. If absent, false is assumed. |
 | **size**       | integer | Optional. Size of this compound in bytes, only used if that remains constant in all situations. |
-| **convertible**| text ||
+| **convertible**| list of other block names | Optional. Much like the convertible in the basic tag, this lists which types this type can be converted to without losing information (e.g. `ByteVector3` can be converted to `Vector3`). |
 | **versions**   | list of version IDs | Optional. This specifies which versions this element can appear in. |
-| **ver1**       |||
-| **ver2**       |||
-| **module**     | text    | |
+| **ver1**       | version ID | Optional. The first Nif file version ID where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files. |
+| **ver2**       | version ID | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files. |
+| **module**     | text    | Optional. Which module this belongs to. |
 
 **Tags Which can appear inside this one:**
 
@@ -366,15 +374,21 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 | Name         | Format           | Description  |
 |--------------|------------------|--------------------------------------------------------------|
 | **name**     | text             | This is the name of the variable/attribute to add. It is used to refer to this variable in subsequent tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and separated by spaces.                                                                                                                                                                                           |
+| **suffix**   | text             | Optional. Used in order to (be able to) separate fields in the same block with the same names, but different types. |
 | **type**     | text             | This refers to the name of a `<basic>`, `<compound>`, `<enum>`, or `<bitflags>` tag. It is the data type that will be used for this variable/attribute and determines the size of the data on the disk as well as the operations that will be available from either NifSkope or Niflib. If this is part of a template compound, the type “TEMPLATE” can be used to make this variable take on the dynamic type specified in the variable that creates a template. |
+| **arg**      | expression       | Optional. This passes the value of the expression down to whatever block this field is, which can then use #ARG# in any of its evaluated attributes (`cond`, `arr1`, `arr2` and even `arg` itself) to access the value. |
+| **calc**     | expression       | Optional. Hint on how to calculate this field using other fields in the same block. |
 | **arr1**     | integer/var name | This is the optional first array dimension for this variable/attribute. It can either be an integer or the name of a preceding count type variable.                                                                                                                                                                                                                                                                                           |
 | **arr2**     | integer/var name | This is the optional second array dimension for this variable/attribute. arr1 must be specified for arr2 to be given a value. It can either be an integer or the name of a preceding count type variable.                                                                                                                                                                                                                                     |
 | **template** | type name        | This is the optional template type for this variable/attribute. It can be the name of a `<basic>`, `<enum>`, `<bitflags>`, `<compound>`, or `<niobject>` tag.                                                                                                                                                                                                                                                                                                       |
 | **cond**     | expression       | Optional. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. The expressions follow C/C++ format and can include names of preceding variables.                                                                                                                                                                                                                                                  |
-| **ver1**     | \#.\#.\#.\#      | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files.                                                                                                                                                                                                                                                                                              |
-| **ver2**     | \#.\#.\#.\#      | Optional. The last Nif file version where this variable appears. If absent, it is assumed that this variable appears in the most recent Nif files.                                                                                                                                                                                                                                                                                            |
-| **binary**   | true/false       | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            | **default**  | value            | Optional.
-|
+| **ver1**     | version ID       | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files.                                                                                                                                                                                                                                                                                              |
+| **ver2**     | version ID       | Optional. The last Nif file version where this variable appears. If absent, it is assumed that this variable appears in the most recent Nif files.                                                                                                                                                                                                                                                                                            |
+| **vercond**  | conditional expression | Optional. Conditional expression using only version IDs and logical operators. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. |
+| **binary**   | true/false       | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            | **default**  | value            | Optional. The default value for this field. |
+| **range**    | value:value      | Optional. If this field is a number, which range is valid. Formatted as `min_value:max_value`. |
+| **excludeT** | name of block type | Optional. Means this field is not present if the owning block is this type. |
+| **onlyT**    | name of block type | Optional. Means this field is only present if the owning block is this type. |
 
 **Tags Which can appear inside this one:**
 
@@ -389,32 +403,33 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 ```
 
 ### `<default>`
+The default tag is used to modify the default values of a field based on what type the parent block is and the nif version. This is mostly used in (potentially abstract) parent block types which have different default values when used in different blocks, but always the same field type in that place. Tags later in the same field take priority.
 
 **Attributes:**
 | Name           | Format  | Description    |
 |----------------|---------|----------------|
-| **type**       | text    | |
-| **value**      | text    | |
-| **versions**   | list of version IDs |
+| **type**       | text    | For which block types this default should be used. |
+| **value**      | text    | The value that should be used as the default. |
+| **versions**   | list of version IDs | Optional. For which nif versions this default should be used. |
 
 ## `<niobject>`
 The `<niobject>` tag defines a new Nif objects.  These are the core building blocks of a Nif file.  Like compounds, they can contain `<field>` tags which insert new variables, but unlike compounds, they can inherit from each other.  When one Nif object inherits from another, it gains all its variables, and any new variables added appear below these.  For example, NiObjectNET has the Name variable, and NiAVObject inherits from NiObjectNET.  While the `<niobject>` tag for NiAVObject makes no mention of the Name variable, all NiAVObject objects start with the Name variable that they inherited from NiObjectNET.  Sometimes a `<niobject>` will have no `<field>` tags in it at all; all its variables coming from its ancestors.
 
 The name of a `<niobject>` tag should be taken directly from a Nif file whenever possible.  These are non-abstract types... in other words you're allowed to use these types in a Nif file.  Abstract types, on the other hand, are only used as ancestors, and can not actually appear in Nif files.  Whenever possible, the names of these should be determined from the SSG command in Morrowind or Oblivion.  If we must invent a name ourselves for an abstract type, we previx it with a capital A.
 
-Determining the proper inheritence structure of Nif objects can be one of the fastest ways to figure out what they are.  An object that consists of severl hundred bytes of information could be as simple as adding one new value on the end of an existing object.  It also means that, in Niflib, the new object will inherit all the special functions that make it possible to work with that object.  So figuring out the way Nif objects inherit from each other is very important.
+Determining the proper inheritence structure of Nif objects can be one of the fastest ways to figure out what they are.  An object that consists of several hundred bytes of information could be as simple as adding one new value on the end of an existing object.  It also means that, in Niflib, the new object will inherit all the special functions that make it possible to work with that object.  So figuring out the way Nif objects inherit from each other is very important.
 
 **Attributes:**
 
 | Name         | Format          | Description |
 |--------------|-----------------|-------------|
 | **name**     | text            | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
-| **abstract** | true/false         | This determines whether this Nif object is abstract.                                                                                                                                                                                |
+| **abstract** | true/false      | This determines whether this Nif object is abstract. If absent, false is assumed.                                                                                                                                                                               |
 | **inherit**  | Nif object name | The name of the Nif object that this one inherits from. All Nif objects inherit from another except NiObject, which is the basis for all other Nif objects.                                                                                                 |
-| **ver1**     | \#.\#.\#.\#     | Optional. The earliest Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the earliest Nif files.                                                                                     |
-| **ver2**     | \#.\#.\#.\#     | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files.                                                                                      |
+| **ver1**     | version ID      | Optional. The earliest Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the earliest Nif files.                                                                                     |
+| **ver2**     | version ID      | Optional. The last Nif file version that this Nif object is known to appear in. If absent, it is assumed that this Nif object can appear in the most recent Nif files.                                                                                      |
 | **versions** | list of version IDs | Optional. Which versions this object is known to appear in. |
-| **module**     | text    | |
+| **module**     | text          | Optional. Which module this belongs to. |
 
 **Tags Which can appear inside this one:**
 
