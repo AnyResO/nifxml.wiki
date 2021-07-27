@@ -114,7 +114,7 @@ None.
     <version num="20.0.0.4">Civilization IV, Oblivion</version>
 ```
 
-### `<module>`
+## `<module>`
 
 The `<module>` tag defines modules, which can be used for organizing various other tags. They do not express any functional differences, but may be used to organize generated code. For more discussion about the rationale behind modules, see [issue 72](https://github.com/niftools/nifxml/issues/72).
 
@@ -136,7 +136,7 @@ None.
     <module name="NiParticle" priority="50" depends="NiMain NiAnimation" />
 ```
 
-### `<token>`
+## `<token>`
 The `<token>` tag can be used for simple text replacement on attributes within the XML, to make it more humanly readable. Tokens which use other tokens 
 as their replacement string must be specified before the tokens they use, because these replacements are done sequentially - so the first tokens are evaluated and replaced, which puts the new tokens in, and only then are those new tokens evaluated and replaced.
 
@@ -180,7 +180,7 @@ None
     <operator token="#ADD#" string="+" />
 ```
 
-### `<basic>`
+## `<basic>`
 The `<basic>` tag specifies a new simple data type, one that holds just one piece of data.  For example, a number, a string, etc.  The main reason to add a new basic data type would be to allow NifSkope or Niflib to treat it differently.  At this point most basic data types that you need should already have been created and it's probably best to ask if it's necessary to create a new one.  You should know what the basic data types are, however, because you will refer to them often in other tags. For expansive explanation/discussion of the tags, see [#76](https://github.com/niftools/nifxml/issues/76).
 
 **Attributes:**
@@ -207,7 +207,7 @@ None.
     </basic>
 ```
 
-### `<enum>`
+## `<enum>`
 The `<enum>` tag specifies a data type which consists of a list of options.  Each `<enum>` tag will contain two or more `<option>` tags which specify the choices available in this collection.  Each option corresponds to an integer value which is given a name and can have a description.
 
 **Attributes:**
@@ -256,7 +256,7 @@ None.
    <option value="0" name="ANIMAL_DRAGON">Indicates that this object is a dragon.</option>
 ```
 
-### `<bitfield>`
+## `<bitfield>`
 
 The `<bitfield>` tag denotes a data type spans 1 or more bytes, but which actually contains sub-fields, each of which can have their own data type and size (including sizes which are not whole bytes).
 
@@ -308,7 +308,7 @@ The `<member>` tag is used to describe a part of a bitfield data type. It specif
     <member width="2" pos="1" mask="0x0006" name="Cycle Type" type="CycleType" default="CYCLE_CLAMP" />
 ```
 
-### `<bitflags>`
+## `<bitflags>`
 
 The `<bitflags>` tag can be seen in two different ways.
 1. It is specialization of an `<enum>` which allows for the type to hold multiple options instead of just one.  The syntax is identical except for the tag name, so please refer to the above `<enum>` documentation.  What differs is the semantics of the `<option>`, specifically the `bit` attribute. The integral `value` of each option is not the value but `2^bit`.
@@ -326,7 +326,7 @@ The `<bitflags>` tag can be seen in two different ways.
     </bitflags>
 ```
 
-### `<compound>`
+## `<compound>`
 The `<compound>` tag defines a new data type which contains several instances of other data types.  Compounds are analogous to C/C++ structs or classes in that they contain several variables in a certain order.  These other data types can be specified in preceding `<basic>`, `<enum>`, or other `<compound>` tags.  Basically, a compound data type is like a list of data that will be found in a Nif file in the order given.  It is useful to create a compound when a complex part of another data type is repeated many times, such as in an array.  The compound tag should contain a plain text description in addition to any `<field>` tags to document its purpose.
 
 **Attributes:**
@@ -384,7 +384,7 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
 | **cond**     | expression       | Optional. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. The expressions follow C/C++ format and can include names of preceding variables.                                                                                                                                                                                                                                                  |
 | **ver1**     | version ID       | Optional. The first Nif file version where this variable appears. If absent, it is assumed that this variable appears in the earliest Nif files.                                                                                                                                                                                                                                                                                              |
 | **ver2**     | version ID       | Optional. The last Nif file version where this variable appears. If absent, it is assumed that this variable appears in the most recent Nif files.                                                                                                                                                                                                                                                                                            |
-| **vercond**  | conditional expression | Optional. Conditional expression using only version IDs and logical operators. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. |
+| **vercond**  | expression | Optional. Conditional expression using only version IDs and logical operators. If this expression evaluates to true, this data is assumed to be present in the file, otherwise it is not. |
 | **binary**   | true/false       | Optional. Whether this type (typically an array of bytes) should be treated as a binary data blob. Implies each array member should not be treated individually (e.g. editor UI).                                                                                                                                                                                                                                                                            | **default**  | value            | Optional. The default value for this field. |
 | **range**    | value:value      | Optional. If this field is a number, which range is valid. Formatted as `min_value:max_value`. |
 | **excludeT** | name of block type | Optional. Means this field is not present if the owning block is this type. |
@@ -402,7 +402,7 @@ Finally, to make things easier on everyone, it is often a good idea to have defa
     </field>
 ```
 
-### `<default>`
+#### `<default>`
 The default tag is used to modify the default values of a field based on what type the parent block is and the nif version. This is mostly used in (potentially abstract) parent block types which have different default values when used in different blocks, but always the same field type in that place. Tags later in the same field take priority.
 
 **Attributes:**
@@ -442,3 +442,37 @@ Determining the proper inheritence structure of Nif objects can be one of the fa
         Abstract object type.
     </niobject>
 ```
+
+# Expressions
+
+There are various attributes which can have expressions. These are: `arr1`, `arr2`, `cond`, `vercond`, `arg` and `calc`. For more extensive discussion of the expression grammar, see [issue 73](https://github.com/niftools/nifxml/issues/73).
+
+## Predefined tokens
+There are certain strings which, when used in the correct attributes, have a special meaning. They are formatted like tokens, but are not defined in the xml. Instead, these play a special role in the format:
+
+### `#ARG#`
+`#ARG#` is currently used in field attributes `arr1`, `arr2`, `cond` and `arg`. This token is used to access data from the owning field/compound, specifically whatever it passed down in the `arg` attribute. A simplified hypothetical example is shown below:
+
+```xml
+    <struct name="VertexData">
+        <field name="Vertex" type="Vector3"/>
+	<field name="Vertex Normal" type="ByteVector3" cond="#ARG#" />
+    </struct>
+
+    <niobject name="NiVertexData">
+        <field name="Num Vertices" type="ushort">How many vertices there are</field>
+        <field name="Has Normals">Whether there are normals stored in the vertices</field>
+        <field name="VertexArray" type="VertexData" arr1="Num Vertices" arg="Has Normals"></field>
+    </niobject>
+```
+
+In the above example, the "Has Normals" field is passed down to all the VertexData structs within the VertexArray field of the NiVertexData compound. This way, the VertexData struct knows whether the "Vertex Normal" field should be present or not.
+
+### `#T#`
+This token is currently only used in `type` and `template` attributes of field (not the typical expression attributes). I believe, like #ARG#, it can be used to obtain data from the owning field, and it will be filled with whatever type the `template` attribute of the owning field is set to.
+
+### `#LEN[...]#`
+Expression to get the arr1 of the field within the square brackets.
+
+### `... #THEN# ... #ELSE# ...`
+Currently only used in `calc` attributes. A simple if-statement, where the first part (before `#THEN#`) is evaluated to true/false and then the second or third part, respectively, gives the value of the element.
