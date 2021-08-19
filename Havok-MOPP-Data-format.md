@@ -1,4 +1,4 @@
-The MOPP data in a havok block is difficult to capture in the xml format. The reason why should be apparent after reading this article. What follows is a best attempt at describing the data tree and how it is likely used.
+The MOPP data in a havok block is difficult to capture in the xml format. The reason why should be apparent after reading this article. What follows is a best attempt at describing the data tree and how it is likely used. Note that some of this information may be specific to Oblivion and Skyrim.
 
 # The data setup and parsing
 
@@ -12,9 +12,135 @@ These nodes form a decision tree. These decisions are made based on the input po
 
 ## The scale/input
 
+All filter and decision nodes compare the position in some way to the values in those nodes. However, those values are relative to the largest dimension of the bounding box for the entire object that the MOPP describes.
+
+It was already known in the nif format that the Scale field of the bhkMoppBvTreeShape in Oblivion was calculated via `scale = 254*256*256 / (size + 0.2)`, where size is the extent of the largest dimension (x, y or z). Skyrim appears to follow a similar formula, but using 0.01 instead. This correlates with the radius field in their respective havok geometry blocks: in Oblivion, this is typically 0.1, in Skyrim it is typically 0.005.
+
+The offset field has a similar addition: It was known that in Oblivion, the offset field was the minimum of all vertices in the shape along each respective axis, minus 0.1. In Skyrim, it is minus 0.005.
+It seems safe to assume, then, that both of these simply depend on the radius of the havok geometry block.
+
+These values, I believe, are used to calculate the new (relative) coordinates, for quick comparison with the values in the nodes in the following way:
+* Take the input position of the querying object (havok coordinates).
+* Add the offset field.
+* Multiply every value by the scale field
+* Convert to uint24 (or uint32 and don't look at the first byte, same effect).
+
+These values are then used to determine whether an incoming position (or maybe triangle?) should be used for further collision detection.
+
 ## Parsing
+
+When looking through the MOPP tree, start at the first byte. The first byte of every node indicated what type of node it is. This dictates how many bytes it takes up, which values to compare, what (if any) child nodes there are and where they are. I have attempted to document every type of node I have encountered in the node types section. As far as I have been able to tell, there is only ever one root node in every MOPP tree.
 
 # The node types
 
+In order to make the node type notations in the next section easier to understand, I will explain one node in detail, from an example mesh with the following vertices:
 
+0. [0, 0, 0]
+1. [0, 1, 0]
+2. [2, 0, 0]
+3. [2, 1, 0]
 
+And the following triangles:
+
+0. [0, 3, 1]
+1. [0, 2, 3]
+
+With a set radius of 0.1. This means the lower corner is at `-0.1, -0.1, -0.1`, and the largest dimension is `x` with a size of `2.0 + 2*0.1=2.2`.
+
+The example node will be the one marked by the byte `27`. It is a 'filter' node, i.e. one which has only one child which follows right after it, and it filters on the y coordinate. This node is formatted as follows: `28 AA BB`. Here, AA and BB are the upper and lower bound, respectively. They are in 254<sup>ths</sup> of the largest dimension, relative to the origin. 
+
+Assuming this node is our root node for the example mesh, our y-bounds are [-0.1, 1.1]. The function for calculating the upper bound is then given by:
+
+```python
+bound_byte = math.floor(1 + 254 * (bound_location - origin.y)/2.2)
+```
+which evaluates to:
+```python
+bound_byte = math.floor(1 + 254 * (1.1 - -0.1)/2.2)
+
+0x8b
+```
+
+---
+**NOTE**
+This function was determined experimentally. It implies that upper bounds use a `<` comparison. Personally, I think the `math.floor(1 + ...)` is just a poor implementation of a `ceil` function. In cases of whole numbers within the function, it raises the bound by 1. It could have been a proper `ceil` function and use `<=` comparison.
+---
+
+For the lower bound, the calculation is very similar:
+
+```python
+bound_byte = math.floor(254 * (-0.1 - -0.1)/2.2)
+>>> bound_byte
+0x00
+```
+
+Leading to a node that looks like this: `27 00 8B`. There similar nodes for the X and Z direction. Note that, even though the example mesh is a plane, the dimension in the Z direction is not 0 due to the radius. The parser will arrive at this node and read the first byte to recognize it as a `27` node. It will then compare the lower bound (`00`) with the first byte of the y position as well as the higher bound (`8B`). If it is within those, it will continue to the next node (which for this node is right after it).
+
+## Known nodes
+
+When speaking about the X, Y or Z coordinate, presume it is read from the most significant byte of the scale-adjusted coordinate, fitting as many bytes as is appropriate for that comparison.
+
+| First byte | Structure   | Instructions/processing |
+|------------|-------------|-------------------------|
+| 01         | 01 XX YY ZZ | Subtract XX, YY and ZZ from the X, Y and Z positions, and shift the reading position 1 bit (multiply by 2<sup>1</sup>). These are the new values for comparisons. This has effect on all subsequent child nodes. It, along with other nodes that perform similar operations, can be applied multiple times. |
+| 02         | 02 XX YY ZZ | Not yet tested or seen. Presumed to be the same as node 01, but 2-bit shift instead (multiply by 2<sup>1</sup>)|
+| 03         | 03 XX YY ZZ | Tested. The same as node `01`, but 3-bit shift instead (multiply by 2<sup>3</sup>)|
+| 04         | 04 XX YY ZZ | See 02. Not yet seen or tested. |
+| 05         | 05 CC       | From the end of this node, jump CC bytes forward to arrive at the next node. |
+| 0B         | 0B 00 NN NN NN | Used for size saving of the MOPP tree when it concerns bhkCompressedMeshShape and every descendent leaf node is from the same chunk and orientation (clockwise vs anticlockwise). Store the NN NN NN value, for use when encountering a `3X`, `4X` or `50` node. Presumably the 00 has a purpose, but it is not yet known. |
+| 10         | 10 BB AA CC | Compare the X coordinate to BB and AA. If it is smaller than BB, go to the node right after this one. If it is larger or equal to AA, jump CC bytes forward from the end of this node to arrive at the next node. Note that AA is often larger than BB, meaning the parser has to check both branches. |
+| 11         | 11 BB AA CC | See 10, but for the Y coordinate. |
+| 12         | 12 BB AA CC | See 10, but for the Z coordinate. |
+| 13         | 13 BB AA CC | See 10, but for the direction perpendicular to the plane `0=Y+Z`. Because the bytes could otherwise exceed FF, I presume this is calculated as `coordinate= Y/2 + Z/2` |
+| 14         | 14 BB AA CC | See 13, but for `FE/2 - Y/2 + Z/2` |
+| 15         | 15 BB AA CC | See 13, but for `X/2 + Z/2` |
+| 16         | 16 BB AA CC | See 13, but for `FE/2 + X/2 - Z/2` |
+| 17         | 17 BB AA CC | See 13, but for `X/2 + Y/2` |
+| 18         | 18 BB AA CC | See 13, but for `FE/2 + X/2 - Y/2` |
+| 19         | 19 BB AA CC | See 13, but for the direction perpendicular to the plane `0=X+Y+Z`. Exact calculation method is not known. |
+| 1A         | 1A BB AA CC | See 19, but for `X + Y - Z`|
+| 1B         | 1B BB AA CC | See 19, but for `X - Y + Z`|
+| 1C         | 1C BB AA CC | See 19, but for `-X + Y + Z`|
+| 20         | 20 XX CC    | Unknown. Seems to be a single-number discriminator. Links to the node right after it and the one CC from the end of this node. |
+| 23         | 23 BB AA CC CC DD DD | Check X coordinate. If smaller than BB, go to CC CC bytes after the end of this block for the next. If equal to or greater than AA, go to DD DD bytes after the end of this node for the next. Like other two-value decision nodes, AA can be larger than BB. |
+| 24         | 24 BB AA CC CC DD DD | Like 23, but for the Y coordinate. |
+| 25         | 25 BB AA CC CC DD DD | Like 23, but for the Z coordinate. |
+| 26         | 26 AA BB    | Check the X coordinate. Proceed to the node right after this one if it is greater than AA and smaller than BB. |
+| 27         | 27 AA BB    | See 26, but for the Y coordinate. |
+| 28         | 28 AA BB    | See 26, but for the Z coordinate. |
+| 29         | 29 AA AA AA BB BB BB | Like 26, but checking the entire three-byte integer. |
+| 2A         | 2A AA AA AA BB BB BB | See 29, but for the Y coordinate. |
+| 2B         | 2B AA AA AA BB BB BB | See 29, but for the Z coordinate. |
+| 3X         | 3X          | In normal context, refers to a triangle in a hkPackedNiTriStripsData or a big triangle in a bhkCompressedMeshShapeData. If a descendent of a 0B node, retrieve the stored bytes, add X to it and treat like a 52 node. |
+| 4X         | 4X          | See 3X, except add 1X to it. |
+| 50         | 50 XX       | See 3X, except add XX to it. |
+| 52         | 52 II JJ JJ | This node refers to a triangle in a bhkCompressedMeshShapeData. Byte II represents both the chunk (bit 7-2, mask 0xfc) and the orientation (bit 1, mask 0x02, 0 for anticlockwise (start of strip) and 1 for clockwise). JJ JJ is the index of the triangle in the indices of that chunk (so 00 02 is index 2-4). |
+
+## Unknown nodes
+
+These nodes have been found in existing MOPP tree, but their function is not yet determined.
+
+| Node type | Extra information |
+|-----------|-------------------|
+| 20        | It is found in farmhouse01walkway.nif. Based on the triangles it separates I would guess it is a single-value separator (if lower, go to the node after this one, else go to the referenced node CC bytes after the end of this node). However, it separated adjacent triangles, which must share some overlap due to the radius, so I find that unlikely. Still, it is the best guess so far. This would also leave a hypothetical 21 and 22 to perform the same function for the Y and Z coordinate, respectively. |
+
+### Missing information
+
+These nodes have been found in existing MOPP trees, and their linking is known, but the function of certain bytes is not yet determined, or their behavior/calculation is missing.
+
+| Node type | Missing information |
+| 0B    | It is currently unknown if the 00 byte ever gets used, and if so, in what situation(s). |
+| 13-18 | The functions for the coordinates are likely, but not 100% confirmed. |
+| 19-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following:
+* 19:`X/4 + Y/4 + Z/4`
+* 1A:`FE/2 + X/4 + Y/4 - Z/4`
+* 1B:`FE/2 + X/4 - Y/4 + Z/4`
+* 1C:`FE/2 - X/4 + Y/4 + Z/4`
+I am quite certain of the sign of each coordinate, but not of the exact coefficient used (1/4) or the offset (FE/2). The current coefficient means not every part of the FF-space is used (nothing lower than 3F for 1A-1C, nothing higher than BF for 19) and would mean a lower resolution. Using a higher coefficient would mean areas are out of bounds (higher or lower than FE). Having different coefficients per coordinate (e.g. 1/2) would change the orientation of the separating plane. |
+
+### Presumed, but not yet found
+
+The existence of the following nodes is assumed, but not yet observed in a MOPP tree:
+
+* 02
+* 04
