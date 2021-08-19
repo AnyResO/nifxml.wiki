@@ -64,6 +64,7 @@ bound_byte = math.floor(1 + 254 * (1.1 - -0.1)/2.2)
 ---
 **NOTE**
 This function was determined experimentally. It implies that upper bounds use a `<` comparison. Personally, I think the `math.floor(1 + ...)` is just a poor implementation of a `ceil` function. In cases of whole numbers within the function, it raises the bound by 1. It could have been a proper `ceil` function and use `<=` comparison.
+
 ---
 
 For the lower bound, the calculation is very similar:
@@ -129,14 +130,10 @@ These nodes have been found in existing MOPP tree, but their function is not yet
 These nodes have been found in existing MOPP trees, and their linking is known, but the function of certain bytes is not yet determined, or their behavior/calculation is missing.
 
 | Node type | Missing information |
+|-----------|---------------------|
 | 0B    | It is currently unknown if the 00 byte ever gets used, and if so, in what situation(s). |
 | 13-18 | The functions for the coordinates are likely, but not 100% confirmed. |
-| 19-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following:
-* 19:`X/4 + Y/4 + Z/4`
-* 1A:`FE/2 + X/4 + Y/4 - Z/4`
-* 1B:`FE/2 + X/4 - Y/4 + Z/4`
-* 1C:`FE/2 - X/4 + Y/4 + Z/4`
-I am quite certain of the sign of each coordinate, but not of the exact coefficient used (1/4) or the offset (FE/2). The current coefficient means not every part of the FF-space is used (nothing lower than 3F for 1A-1C, nothing higher than BF for 19) and would mean a lower resolution. Using a higher coefficient would mean areas are out of bounds (higher or lower than FE). Having different coefficients per coordinate (e.g. 1/2) would change the orientation of the separating plane. |
+| 19-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following: <ul><li>19:`X/4 + Y/4 + Z/4`</li><li>1A:`FE/2 + X/4 + Y/4 - Z/4`</li><li>1B:`FE/2 + X/4 - Y/4 + Z/4`</li><li>1C:`FE/2 - X/4 + Y/4 + Z/4`</li></ul> I am quite certain of the sign of each coordinate, but not of the exact coefficient used (1/4) or the offset (FE/2). The current coefficient means not every part of the FF-space is used (nothing lower than 3F for 1A-1C, nothing higher than BF for 19) and would mean a lower resolution. Using a higher coefficient would mean areas are out of bounds (higher or lower than FE). Having different coefficients per coordinate (e.g. 1/2) would change the orientation of the separating plane. |
 
 ### Presumed, but not yet found
 
