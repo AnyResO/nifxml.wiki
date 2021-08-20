@@ -119,6 +119,7 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 3I         | 3I          | In normal context, refers to a triangle in a hkPackedNiTriStripsData or a big triangle in a bhkCompressedMeshShapeData. If a descendent of a 0B node, retrieve the stored bytes, add I to it and treat like a 52 node. |
 | 4I         | 4I          | See 3I, except add 1I to it (so 16 more). |
 | 50         | 50 II       | See 3I, except add II to it. |
+| 51         | 51 II II    | See 3I, except add II II to it. |
 | 52         | 52 II JJ JJ | This node refers to a triangle in a bhkCompressedMeshShapeData. Byte II represents both the chunk (bit 7-2, mask 0xfc) and the orientation (bit 1, mask 0x02, 0 for anticlockwise (start of strip) and 1 for clockwise). JJ JJ is the index of the triangle in the indices of that chunk (so 00 02 is index 2-4). |
 
 ## Unknown nodes
