@@ -57,7 +57,7 @@ bound_byte = math.floor(1 + 254 * (bound_location - origin.y)/2.2)
 which evaluates to:
 ```python
 bound_byte = math.floor(1 + 254 * (1.1 - -0.1)/2.2)
-
+>>> bound_byte
 0x8b
 ```
 
