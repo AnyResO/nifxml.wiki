@@ -84,7 +84,7 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | First byte | Structure   | Instructions/processing |
 |------------|-------------|-------------------------|
 | 01         | 01 XX YY ZZ | Subtract XX, YY and ZZ from the X, Y and Z positions, and shift the reading position 1 bit (multiply by 2<sup>1</sup>). These are the new values for comparisons. This has effect on all subsequent child nodes. It, along with other nodes that perform similar operations, can be applied multiple times. |
-| 02         | 02 XX YY ZZ | Not yet tested or seen. Presumed to be the same as node 01, but 2-bit shift instead (multiply by 2<sup>1</sup>)|
+| 02         | 02 XX YY ZZ | Presumed to be the same as node 01, but 2-bit shift instead (multiply by 2<sup>2</sup>)|
 | 03         | 03 XX YY ZZ | Tested. The same as node `01`, but 3-bit shift instead (multiply by 2<sup>3</sup>)|
 | 04         | 04 XX YY ZZ | See 02. Not yet seen or tested. |
 | 05         | 05 CC       | From the end of this node, jump CC bytes forward to arrive at the next node. |
@@ -135,6 +135,7 @@ These nodes have been found in existing MOPP trees, and their linking is known, 
 
 | Node type | Missing information |
 |-----------|---------------------|
+| 02    | Length and existence is confirmed, but the function has not yet been tested. |
 | 0B    | It is currently unknown if the 00 byte ever gets used, and if so, in what situation(s). |
 | 13-18 | The functions for the coordinates are likely, but not 100% confirmed. |
 | 19-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following: <ul><li>19:`X/4 + Y/4 + Z/4`</li><li>1A:`FE/2 + X/4 + Y/4 - Z/4`</li><li>1B:`FE/2 + X/4 - Y/4 + Z/4`</li><li>1C:`FE/2 - X/4 + Y/4 + Z/4`</li></ul> I am quite certain of the sign of each coordinate, but not of the exact coefficient used (1/4) or the offset (FE/2). The current coefficient means not every part of the FF-space is used (nothing lower than 3F for 1A-1C, nothing higher than BF for 19) and would mean a lower resolution. Using a higher coefficient would mean areas are out of bounds (higher or lower than FE). Having different coefficients per coordinate (e.g. 1/2) would change the orientation of the separating plane. |
@@ -144,5 +145,4 @@ These nodes have been found in existing MOPP trees, and their linking is known, 
 
 The existence of the following nodes is assumed, but not yet observed in a MOPP tree:
 
-* 02
 * 04
