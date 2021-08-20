@@ -88,6 +88,8 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 03         | 03 XX YY ZZ | Tested. The same as node `01`, but 3-bit shift instead (multiply by 2<sup>3</sup>)|
 | 04         | 04 XX YY ZZ | See 02. Not yet seen or tested. |
 | 05         | 05 CC       | From the end of this node, jump CC bytes forward to arrive at the next node. |
+| 06         | 06 CC CC    | See 05, but with capacity for larger jumps. |
+| 09         | 09 II       | Unknown. Proceed to the node right after this. |
 | 0B         | 0B 00 NN NN NN | Used for size saving of the MOPP tree when it concerns bhkCompressedMeshShape and every descendent leaf node is from the same chunk and orientation (clockwise vs anticlockwise). Store the NN NN NN value, for use when encountering a `3X`, `4X` or `50` node. Presumably the 00 has a purpose, but it is not yet known. |
 | 10         | 10 BB AA CC | Compare the X coordinate to BB and AA. If it is smaller than BB, go to the node right after this one. If it is larger or equal to AA, jump CC bytes forward from the end of this node to arrive at the next node. Note that AA is often larger than BB, meaning the parser has to check both branches. |
 | 11         | 11 BB AA CC | See 10, but for the Y coordinate. |
@@ -125,7 +127,7 @@ These nodes have been found in existing MOPP tree, but their function is not yet
 
 | Node type | Extra information |
 |-----------|-------------------|
-|           |                   |
+| 09        | Found 59 times in mountaincliff01.nif. It has but one byte for information, and only links to the node after this one. |
 
 ### Missing information
 
