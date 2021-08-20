@@ -90,7 +90,7 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 05         | 05 CC       | From the end of this node, jump CC bytes forward to arrive at the next node. |
 | 06         | 06 CC CC    | See 05, but with capacity for larger jumps. |
 | 09         | 09 II       | Unknown. Proceed to the node right after this. |
-| 0B         | 0B 00 NN NN NN | Used for size saving of the MOPP tree when it concerns bhkCompressedMeshShape and every descendent leaf node is from the same chunk and orientation (clockwise vs anticlockwise). Store the NN NN NN value, for use when encountering a `3X`, `4X` or `50` node. Presumably the 00 has a purpose, but it is not yet known. |
+| 0B         | 0B 00 II II II | Used for size saving of the MOPP tree when it concerns bhkCompressedMeshShape and every descendent leaf node is from the same chunk and orientation (clockwise vs anticlockwise). Store the II II II value, for use when encountering a `3I`, `4I` or `50` node. Presumably the 00 has a purpose, but it is not yet known. |
 | 10         | 10 BB AA CC | Compare the X coordinate to BB and AA. If it is smaller than BB, go to the node right after this one. If it is larger or equal to AA, jump CC bytes forward from the end of this node to arrive at the next node. Note that AA is often larger than BB, meaning the parser has to check both branches. |
 | 11         | 11 BB AA CC | See 10, but for the Y coordinate. |
 | 12         | 12 BB AA CC | See 10, but for the Z coordinate. |
@@ -116,9 +116,9 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 29         | 29 AA AA AA BB BB BB | Like 26, but checking the entire three-byte integer. |
 | 2A         | 2A AA AA AA BB BB BB | See 29, but for the Y coordinate. |
 | 2B         | 2B AA AA AA BB BB BB | See 29, but for the Z coordinate. |
-| 3X         | 3X          | In normal context, refers to a triangle in a hkPackedNiTriStripsData or a big triangle in a bhkCompressedMeshShapeData. If a descendent of a 0B node, retrieve the stored bytes, add X to it and treat like a 52 node. |
-| 4X         | 4X          | See 3X, except add 1X to it. |
-| 50         | 50 XX       | See 3X, except add XX to it. |
+| 3I         | 3I          | In normal context, refers to a triangle in a hkPackedNiTriStripsData or a big triangle in a bhkCompressedMeshShapeData. If a descendent of a 0B node, retrieve the stored bytes, add I to it and treat like a 52 node. |
+| 4I         | 4I          | See 3I, except add 1I to it (so 16 more). |
+| 50         | 50 II       | See 3I, except add II to it. |
 | 52         | 52 II JJ JJ | This node refers to a triangle in a bhkCompressedMeshShapeData. Byte II represents both the chunk (bit 7-2, mask 0xfc) and the orientation (bit 1, mask 0x02, 0 for anticlockwise (start of strip) and 1 for clockwise). JJ JJ is the index of the triangle in the indices of that chunk (so 00 02 is index 2-4). |
 
 ## Unknown nodes
