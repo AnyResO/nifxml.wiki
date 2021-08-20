@@ -79,7 +79,7 @@ Leading to a node that looks like this: `27 00 8B`. There similar nodes for the 
 
 ## Known nodes
 
-When speaking about the X, Y or Z coordinate, presume it is read from the most significant byte of the scale-adjusted coordinate, fitting as many bytes as is appropriate for that comparison.
+When speaking about the X, Y or Z coordinate, presume it is read from the most significant byte of the scale-adjusted coordinate, fitting as many bytes as is appropriate for that comparison. General convention of structure notation: AA is used for lower bounds, BB for upper bounds, CC and DD for links to other nodes, CC or DD many bytes from the end of this node, and XX, YY and ZZ for referring to the respective coordinates. II, JJ, KK and so on are used for other byte types.
 
 | First byte | Structure   | Instructions/processing |
 |------------|-------------|-------------------------|
@@ -102,7 +102,9 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 1A         | 1A BB AA CC | See 19, but for `X + Y - Z`|
 | 1B         | 1B BB AA CC | See 19, but for `X - Y + Z`|
 | 1C         | 1C BB AA CC | See 19, but for `-X + Y + Z`|
-| 20         | 20 XX CC    | Unknown. Seems to be a single-number discriminator. Links to the node right after it and the one CC from the end of this node. |
+| 20         | 20 XX CC    | Check X coordinate. If smaller than XX, go to the next node. If XX or higher, go to the node CC bytes from the end of this node. |
+| 21         | 21 YY CC    | See 21, but for Y coordinate. |
+| 22         | 22 ZZ CC    | See 22, but for Z coordinate. |
 | 23         | 23 BB AA CC CC DD DD | Check X coordinate. If smaller than BB, go to CC CC bytes after the end of this block for the next. If equal to or greater than AA, go to DD DD bytes after the end of this node for the next. Like other two-value decision nodes, AA can be larger than BB. |
 | 24         | 24 BB AA CC CC DD DD | Like 23, but for the Y coordinate. |
 | 25         | 25 BB AA CC CC DD DD | Like 23, but for the Z coordinate. |
@@ -123,7 +125,7 @@ These nodes have been found in existing MOPP tree, but their function is not yet
 
 | Node type | Extra information |
 |-----------|-------------------|
-| 20        | It is found in farmhouse01walkway.nif. Based on the triangles it separates I would guess it is a single-value separator (if lower, go to the node after this one, else go to the referenced node CC bytes after the end of this node). However, it separated adjacent triangles, which must share some overlap due to the radius, so I find that unlikely. Still, it is the best guess so far. This would also leave a hypothetical 21 and 22 to perform the same function for the Y and Z coordinate, respectively. |
+|           |                   |
 
 ### Missing information
 
@@ -134,6 +136,7 @@ These nodes have been found in existing MOPP trees, and their linking is known, 
 | 0B    | It is currently unknown if the 00 byte ever gets used, and if so, in what situation(s). |
 | 13-18 | The functions for the coordinates are likely, but not 100% confirmed. |
 | 19-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following: <ul><li>19:`X/4 + Y/4 + Z/4`</li><li>1A:`FE/2 + X/4 + Y/4 - Z/4`</li><li>1B:`FE/2 + X/4 - Y/4 + Z/4`</li><li>1C:`FE/2 - X/4 + Y/4 + Z/4`</li></ul> I am quite certain of the sign of each coordinate, but not of the exact coefficient used (1/4) or the offset (FE/2). The current coefficient means not every part of the FF-space is used (nothing lower than 3F for 1A-1C, nothing higher than BF for 19) and would mean a lower resolution. Using a higher coefficient would mean areas are out of bounds (higher or lower than FE). Having different coefficients per coordinate (e.g. 1/2) would change the orientation of the separating plane. |
+| 20    | I am quite certain of the function of this node. However, its use in farmhouse01walkway.nif is odd, because it is used to separate connected triangles (which should have some overlap in their bounding boxes due to the radius). |
 
 ### Presumed, but not yet found
 
