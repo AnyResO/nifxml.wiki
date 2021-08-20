@@ -47,7 +47,7 @@ And the following triangles:
 
 With a set radius of 0.1. This means the lower corner is at `-0.1, -0.1, -0.1`, and the largest dimension is `x` with a size of `2.0 + 2*0.1=2.2`.
 
-The example node will be the one marked by the byte `27`. It is a 'filter' node, i.e. one which has only one child which follows right after it, and it filters on the y coordinate. This node is formatted as follows: `28 AA BB`. Here, AA and BB are the upper and lower bound, respectively. They are in 254<sup>ths</sup> of the largest dimension, relative to the origin. 
+The example node will be the one marked by the byte `27`. It is a 'filter' node, i.e. one which has only one child which follows right after it, and it filters on the y coordinate. This node is formatted as follows: `27 AA BB`. Here, AA and BB are the upper and lower bound, respectively. They are in 254<sup>ths</sup> of the largest dimension, relative to the origin. 
 
 Assuming this node is our root node for the example mesh, our y-bounds are [-0.1, 1.1]. The function for calculating the upper bound is then given by:
 
