@@ -147,3 +147,56 @@ These nodes have been found in existing MOPP trees, and their linking is known, 
 The existence of the following nodes is assumed, but not yet observed in a MOPP tree:
 
 * 04
+
+# Fully worked example
+
+An explanation of a relatively simple mesh and its complete node tree will be shown below. The example mesh is the following flat plane:
+
+![Mesh Example](https://user-images.githubusercontent.com/45334438/130658650-6d66ad72-cd4d-49ec-aa6e-5bd62631924a.png)
+
+with the triangle indices and orientation as indicated (collision mesh found here: [DoublePlane](https://github.com/niftools/nifxml/files/7041036/DoublePlaneFixedTri.Collision.zip)
+).
+
+This has the following mopp data:
+
+```28 00 26 27 00 FF 26 00 92 11 92 6B 0C 18 8D 72 04 52 06 00 05 52 04 00 04 18 57 3B 04 52 04 00 00 52 06 00 01```
+
+Broken up into the individual nodes:
+
+`28 00 26`, `27 00 FF`, `26 00 92`, `11 92 6B 0C`, `18 8D 72 04`, `52 06 00 05`, `52 04 00 04`, `18 57 3B 04`, `52 04 00 00`, `52 06 00 01`.
+
+They are organized into the tree below:
+
+![MOPP tree with annotated memory jumps](https://user-images.githubusercontent.com/45334438/130664406-0629c832-4256-4f0f-89d1-4e5aa8ab8d3f.png)
+
+In the picture, byte jumps are annotated in blue. They are written as they are displayed in the byte (so `0C` is a jump of 12 bytes). Of course, there is also the other data: the conditions in each node. These are displayed in the picture below, added in green. The nodes used in this example only look at the most significant byte of the position integers.
+
+![MOPP tree with annotated memory jumps and conditions](https://user-images.githubusercontent.com/45334438/130664288-ab70a9ca-9fa0-4be9-9ac1-fc7a1c306380.png)
+
+Let's go through with three example positions, which have the following scaled coordinates (scaled as detailed in the scale/input section, and most significant byte only, hexadecimal):
+
+* 49, 7F, 30 (middle of the plane, higher z than the bounding box of any triangle)
+* 13, EC, 20 (upper left corner of the plane, within the bounding box, slightly higher than z the triangles)
+* 49, 7F, 20 (middle of the plane, within the bounding box,slightly higher z than the triangles)
+
+## position 1
+* Going into the first node, this compares the Z position (30) with the upper bound. Since 30 is higher than 26, exit immediately.
+
+## position 2
+* Going into the first node, the z position (20) is in between 0 and 26. Proceed to the next node.
+* Going into the next node, the y position (EC) is in between 0 and FF. Proceed to the next node.
+* Going into the next node, the x position (13) in in between 0 and 92. Proceed to the next node.
+* Going into the next node, the y position (EC) is not lower than 92. It _is_ higher than 62, so only jump 0C bytes forward to arrive at the next node.
+* Going into that node, we have to check FE/2 + X/2 - Y/2 (7F + 09 - 76 = 12). This is lower than 57. It is not higher than 3B, but it is lower than 57. Therefore, only go to the next node. 
+* This is a 52 node, i.e. a triangle in a bhkCompressedMeshShape (in this case, triangle 0 in the image). From the last two bytes (`00 00`) we know the index of the triangle (0) in its chunk. From the second byte (`04`, in bits `0000 0100`) we can tell the chunk and the orientation. The second-to-last bit (the third bit in `0100`, i.e. `0`) tells us it is an anticlockwise triangle (clockwise would be `0000 0110`). The preceding bits (`0000 01`) tell us it is from the first chunk.
+
+## position 3
+* Going into the first node, the z position (20) is in between 0 and 26. Proceed to the next node.
+* Going into the next node, the y position (7F) is in between 0 and FF. Proceed to the next node.
+* Going into the next node, the x position (49) in in between 0 and 92. Proceed to the next node.
+* Going into the next node, the y position (7F) is lower than 92. However, it is _also_ higher than 6B. This means we need to go down both branches. We'll go down the `<92` one first. That node is immediately after this one.
+  * Going into that node, we have to check FE/2 + X/2 - Y/2 (7F + 24 - 3F = 64). This is lower than 80 and not higher than 72, meaning we only have to go to the node right after this one.
+  * Going into that node, this is a 52 node. Like before, we can tell the index (`00 05`), the chunk (the first one) and the orientation (clockwise, in this case).
+* We still have to go down the other branch. This is 0C bytes after the end of the original node (the 11 node).
+  * Going into that node, we have to check FE/2 + X/2 - Y/2 (calculated before at 64). This is higher than 3B, but not lower than 57. This means we have to jump 04 bytes to arrive at the next node.
+  * This is a 52 node. Like before, we can tell the index (`00 01`), the chunk (the first one) and the orientation (clockwise, in this case).
