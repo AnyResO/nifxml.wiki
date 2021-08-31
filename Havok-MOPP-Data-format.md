@@ -1,4 +1,4 @@
-The MOPP data in a havok block is difficult to capture in the xml format. The reason why should be apparent after reading this article. What follows is a best attempt at describing the data tree and how it is likely used. Note that some of this information may be specific to Oblivion and Skyrim. Also: as far as I can tell, everything is in big-Endian.
+The MOPP data in a havok block is difficult to capture in the xml format. The reason why should be apparent after reading this article. What follows is a best attempt at describing the data tree and how it is likely used. Note that some of this information may be specific to Oblivion and Skyrim. Also: as far as I can tell, everything is in big-Endian (most significant byte first).
 
 # The data setup and parsing
 
@@ -108,7 +108,7 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 06         | 06 CC CC    | See 05, but with capacity for larger jumps. |
 | 09         | 09 II       | Add II to O and proceed to the node right after this one. |
 | 0B         | 0B II II II II | Set O to II II II II and proceed to the node right after this one. This could also be addition, but I've never seen it used as a child of other nodes that modify O. Mostly used for memory saving. |
-| 10         | 10 BB AA CC | Compare the X coordinate to BB and AA. If it is smaller than BB, go to the node right after this one. If it is larger or equal to AA, jump CC bytes forward from the end of this node to arrive at the next node. Note that AA is often larger than BB, meaning the parser has to check both branches. |
+| 10         | 10 BB AA CC | Compare the X coordinate to BB and AA. If it is smaller than BB, go to the node right after this one. If it is larger or equal to AA, jump CC bytes forward from the end of this node to arrive at the next node. Note that BB is often larger than AA, meaning the parser has to check both branches. |
 | 11         | 11 BB AA CC | See 10, but for the Y coordinate. |
 | 12         | 12 BB AA CC | See 10, but for the Z coordinate. |
 | 13         | 13 BB AA CC | See 10, but for the direction perpendicular to the plane `0=Y+Z`. Because the bytes could otherwise exceed FF, I presume this is calculated as `coordinate= Y/2 + Z/2` |
@@ -124,20 +124,20 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 20         | 20 XX CC    | Check X coordinate. If smaller than XX, go to the next node. If XX or higher, go to the node CC bytes from the end of this node. |
 | 21         | 21 YY CC    | See 21, but for Y coordinate. |
 | 22         | 22 ZZ CC    | See 22, but for Z coordinate. |
-| 23         | 23 BB AA CC CC DD DD | Check X coordinate. If smaller than BB, go to CC CC bytes after the end of this block for the next. If equal to or greater than AA, go to DD DD bytes after the end of this node for the next. Like other two-value decision nodes, AA can be larger than BB. |
+| 23         | 23 BB AA CC CC DD DD | Check X coordinate. If smaller than BB, go to CC CC bytes after the end of this block for the next. If equal to or greater than AA, go to DD DD bytes after the end of this node for the next. Like other two-value decision nodes, BB can be larger than BAA. |
 | 24         | 24 BB AA CC CC DD DD | Like 23, but for the Y coordinate. |
 | 25         | 25 BB AA CC CC DD DD | Like 23, but for the Z coordinate. |
-| 26         | 26 AA BB    | Check the X coordinate. Proceed to the node right after this one if it is greater than AA and smaller than BB. |
+| 26         | 26 AA BB    | Check the X coordinate. Proceed to the node right after this one if it is greater than or equal to AA and smaller than BB. |
 | 27         | 27 AA BB    | See 26, but for the Y coordinate. |
 | 28         | 28 AA BB    | See 26, but for the Z coordinate. |
 | 29         | 29 AA AA AA BB BB BB | Like 26, but checking the entire three-byte integer. |
 | 2A         | 2A AA AA AA BB BB BB | See 29, but for the Y coordinate. |
 | 2B         | 2B AA AA AA BB BB BB | See 29, but for the Z coordinate. |
-| 3I         | 3I          | Add I to O and return. |
-| 4I         | 4I          | See 3I, except add 1I to it (so 16 more). |
-| 50         | 50 II       | See 3I, except add II to it. |
-| 51         | 51 II II    | See 3I, except add II II to it. |
-| 52         | 52 II II II | Either: Return 00 II II II. Or: Add II II II to O and return it. I have not seen this used in conjunction with another O-modifying node, which means it is functionally the same. However, because of its similarity and (numerical) proximity to 50 and 51, I believe it to be the latter. |
+| 3I         | 3I          | Add 00 00 00 0I to O and return. |
+| 4I         | 4I          | See 3I, except add 00 00 00 1I to it (so 16 more). |
+| 50         | 50 II       | See 3I, except add 00 00 00 II to it. |
+| 51         | 51 II II    | See 3I, except add 00 00 II II to it. |
+| 52         | 52 II II II | Either: Return 00 II II II. Or: Add 00 II II II to O and return it. I have not seen this used in conjunction with another O-modifying node, which means it is functionally the same. However, because of its similarity and (numerical) proximity to 50 and 51, I believe it to be the latter. |
 
 ## Unknown nodes
 
@@ -170,7 +170,7 @@ The existence of the following nodes is assumed, but not yet observed in a MOPP 
 
 An explanation of a relatively simple mesh and its complete node tree will be shown below. The example mesh is the following flat plane:
 
-![Mesh Example](https://user-images.githubusercontent.com/45334438/130658650-6d66ad72-cd4d-49ec-aa6e-5bd62631924a.png)
+![Mesh Example](https://user-images.githubusercontent.com/45334438/131462577-e777deed-0d3b-4742-a3f4-18b914725e85.png)
 
 with the triangle indices and orientation as indicated (collision mesh found here: [DoublePlane](https://github.com/niftools/nifxml/files/7041036/DoublePlaneFixedTri.Collision.zip)
 ).
