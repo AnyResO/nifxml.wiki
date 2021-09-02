@@ -45,6 +45,7 @@ When referring to a bhkCompressedMeshShapeData, the data is (typically) linked l
 * `00 00 00 01` - The 1-th "big triangle"
 * `00 04 00 00` - The 0th triangle in the 1st chunk.
 * `00 06 00 05` - The 5-th triangle in the 1st chunk, and the winding order is clockwise.
+
 Effectively giving big triangles as a group the 0 index, and therefore counting the chunks starting from 1.
 While this is the typical structure for bhkCompressedMeshShapeData, it is theoretically possible to be different. The only thing certain is that chunk index bits are followed by the anticlockwise (0) vs clockwise (1) bit, followed by the triangle index. How many bits the chunk and the triangle index take, however, is determined by the data in the bhkCompressedMeshShapeData. The Mask Index (which is a mask to obtain the triangle) together with the Mask W Index (which is the same mask, but also includes the winding order bit) can be used to determine it, but so can the Bits Per Index field combined with the Bits Per W Index (the length in bits of their respective masks).
 
