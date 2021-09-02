@@ -101,13 +101,14 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | First byte | Structure   | Instructions/processing |
 |------------|-------------|-------------------------|
 | 01         | 01 XX YY ZZ | Subtract XX, YY and ZZ from the X, Y and Z positions, and shift the reading position 1 bit (multiply by 2<sup>1</sup>). These are the new values for comparisons. This has effect on all subsequent child nodes. It, along with other nodes that perform similar operations, can be applied multiple times. |
-| 02         | 02 XX YY ZZ | Presumed to be the same as node 01, but 2-bit shift instead (multiply by 2<sup>2</sup>)|
+| 02         | 02 XX YY ZZ | Presumed to be the same as node 01, but 2-bit shift instead (multiply by 2<sup>2</sup>). |
 | 03         | 03 XX YY ZZ | Tested. The same as node `01`, but 3-bit shift instead (multiply by 2<sup>3</sup>)|
-| 04         | 04 XX YY ZZ | See 02. Not yet seen or tested. |
+| 04         | 04 XX YY ZZ | See 02. Not yet tested. |
 | 05         | 05 CC       | From the end of this node, jump CC bytes forward to arrive at the next node. |
 | 06         | 06 CC CC    | See 05, but with capacity for larger jumps. |
 | 09         | 09 II       | Add II to O and proceed to the node right after this one. |
-| 0B         | 0B II II II II | Set O to II II II II and proceed to the node right after this one. This could also be addition, but I've never seen it used as a child of other nodes that modify O. Mostly used for memory saving. |
+| 0A         | 0A II II    | See 09, but with capacity for larger additions. |
+| 0B         | 0B II II II II | Set O to II II II II and proceed to the node right after this one. Mostly used for memory saving. |
 | 10         | 10 BB AA CC | Compare the X coordinate to BB and AA. If it is smaller than BB, go to the node right after this one. If it is larger or equal to AA, jump CC bytes forward from the end of this node to arrive at the next node. Note that BB is often larger than AA, meaning the parser has to check both branches. |
 | 11         | 11 BB AA CC | See 10, but for the Y coordinate. |
 | 12         | 12 BB AA CC | See 10, but for the Z coordinate. |
@@ -117,10 +118,10 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 16         | 16 BB AA CC | See 13, but for `FE/2 + X/2 - Z/2` |
 | 17         | 17 BB AA CC | See 13, but for `X/2 + Y/2` |
 | 18         | 18 BB AA CC | See 13, but for `FE/2 + X/2 - Y/2` |
-| 19         | 19 BB AA CC | See 13, but for the direction perpendicular to the plane `0=X+Y+Z`. Exact calculation method is not known. |
-| 1A         | 1A BB AA CC | See 19, but for `X + Y - Z`|
-| 1B         | 1B BB AA CC | See 19, but for `X - Y + Z`|
-| 1C         | 1C BB AA CC | See 19, but for `-X + Y + Z`|
+| 19         | 19 BB AA CC | See 13, but for `X/3 + Y/3 + Z/3`. |
+| 1A         | 1A BB AA CC | See 19, but for the direction perpendicular to the plane `X + Y - Z`. Exact calculation method is not known. |
+| 1B         | 1B BB AA CC | See 1A, but for `X - Y + Z`|
+| 1C         | 1C BB AA CC | See 1B, but for `-X + Y + Z`|
 | 20         | 20 XX CC    | Check X coordinate. If smaller than XX, go to the next node. If XX or higher, go to the node CC bytes from the end of this node. |
 | 21         | 21 YY CC    | See 21, but for Y coordinate. |
 | 22         | 22 ZZ CC    | See 22, but for Z coordinate. |
@@ -137,7 +138,7 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 4I         | 4I          | See 3I, except add 00 00 00 1I to it (so 16 more). |
 | 50         | 50 II       | See 3I, except add 00 00 00 II to it. |
 | 51         | 51 II II    | See 3I, except add 00 00 II II to it. |
-| 52         | 52 II II II | Either: Return 00 II II II. Or: Add 00 II II II to O and return it. I have not seen this used in conjunction with another O-modifying node, which means it is functionally the same. However, because of its similarity and (numerical) proximity to 50 and 51, I believe it to be the latter. |
+| 52         | 52 II II II | Add 00 II II II to O and return it. |
 
 ## Unknown nodes
 
@@ -154,11 +155,9 @@ These nodes have been found in existing MOPP trees, and their linking is known, 
 | Node type | Missing information |
 |-----------|---------------------|
 | 02    | Length and existence is confirmed, but the function has not yet been tested. |
-| 0B    | Not yet known whether it sets or adds (like 09) to O. |
 | 13-18 | The functions for the coordinates are likely, but not 100% confirmed. |
-| 19-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following: <ul><li>19:`X/4 + Y/4 + Z/4`</li><li>1A:`FE/2 + X/4 + Y/4 - Z/4`</li><li>1B:`FE/2 + X/4 - Y/4 + Z/4`</li><li>1C:`FE/2 - X/4 + Y/4 + Z/4`</li></ul> I am quite certain of the sign of each coordinate, but not of the exact coefficient used (1/4) or the offset (FE/2). The current coefficient means not every part of the FF-space is used (nothing lower than 3F for 1A-1C, nothing higher than BF for 19) and would mean a lower resolution. Using a higher coefficient would mean areas are out of bounds (higher or lower than FE). Having different coefficients per coordinate (e.g. 1/2) would change the orientation of the separating plane. |
+| 1A-1C | The functions for the coordinates are unknown. Guesses for the coordinates are the following: <ul><li>1A:`FE/3 + X/3 + Y/3 - Z/3`</li><li>1B:`FE/3 + X/3 - Y/3 + Z/3`</li><li>1C:`FE/3 - X/3 + Y/3 + Z/3`</li></ul> I am quite certain of the sign of each coordinate, but not of the exact coefficient and offset combination used. The 19 node coordinate calculation has been confirmed, hence the guesses for these values. |
 | 20    | I am quite certain of the function of this node. However, its use in farmhouse01walkway.nif is odd, because it is used to separate connected triangles (which should have some overlap in their bounding boxes due to the radius). |
-| 52    | Not yet known whether it adds to O (like 50 and 51) or returns the value. |
 
 ### Presumed, but not yet found
 
