@@ -139,7 +139,7 @@ When speaking about the X, Y or Z coordinate, presume it is read from the most s
 | 4I         | 4I          | See 3I, except add 00 00 00 1I to it (so 16 more). |
 | 50         | 50 II       | See 3I, except add 00 00 00 II to it. |
 | 51         | 51 II II    | See 3I, except add 00 00 II II to it. |
-| 52         | 52 II II II | Add 00 II II II to O and return it. |
+| 52         | 52 II II II | See 3I, except add 00 II II II to it. |
 
 ## Unknown nodes
 
@@ -164,7 +164,7 @@ These nodes have been found in existing MOPP trees, and their linking is known, 
 
 The existence of the following nodes is assumed, but not yet observed in a MOPP tree:
 
-* 04
+*
 
 # Fully worked example
 
