@@ -191,7 +191,7 @@ The `<basic>` tag specifies a new simple data type, one that holds just one piec
 | **boolean**      | true/false  | Whether it is a data type that can be used as a boolean. |
 | **integral**     | true/false  | This determines whether it is a data type that can be added (bit-wise, i.e. floats do not have integral=true). |
 | **countable**    | true/false  | This determines whether a basic data type can be used as a count (e.g. for array size). Only data types that store unsigned integers can be used as a count. Is implied to be false if integral is false.|
-| **generic**      | true/false  | Optional. Only true for Ref and Ptr (the two types that point to a block after and before this one, respectively). |
+| **generic**      | true/false  | Optional. Whether fields of this type use the `template` attribute. If not specified, defaults to false. |
 | **size**         | integer     | How large this data type is in bytes. |
 | **convertible**  | list of strings | What other basic types this converts to without losing data.|
 
@@ -334,7 +334,7 @@ The `<compound>` tag defines a new data type which contains several instances of
 | Name           | Format  | Description    |
 |----------------|---------|----------------|
 | **name**       | text    | This is the name of this compound data type. It is used to refer to this type in other tags and will be used for the name of the C++ struct for Niflib. The first letter of each word should be capitalized and it should contain no spaces or underscores. |
-| **generic**    | true/false | Optional. This determines whether this compound can be used as a template for various types. If absent, false is assumed. |
+| **generic**    | true/false | Optional. Whether fields of this type use the `template` attribute. If not specified, defaults to false. |
 | **size**       | integer | Optional. Size of this compound in bytes, only used if that remains constant in all situations. |
 | **convertible**| list of other block names | Optional. Much like the convertible in the basic tag, this lists which types this type can be converted to without losing information (e.g. `ByteVector3` can be converted to `Vector3`). |
 | **versions**   | list of version IDs | Optional. This specifies which versions this element can appear in. |
