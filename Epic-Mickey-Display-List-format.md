@@ -9,7 +9,7 @@ However, when there is a displaylist datastream (component semantics "DISPLAYLIS
 | Command (hex) | Format | Explanation |
 |---------------|--------|-------------|
 | 0x90          | 90 CC CC [Vertices] | Triangles. The `CC CC` ushort defines the number of vertices, of which the format depends on the mesh. The triangles are defined in groups of three vertices. |
-| 0x98          | 98 CC CC [Vertices] | Triangle Strip. The `CC CC` ushort defines the number of vertices, of which the format depends on the mesh. Note that, due to the format, every entry in this list is its own definition which can lead to shading problems (at least in Blender). In order to fix this, you can assume that every vertex which is defined the same refers to the same vertex. |
+| 0x98          | 98 CC CC [Vertices] | Triangle Strip. The `CC CC` ushort defines the number of vertices, of which the format depends on the mesh. Note that, due to the format, every entry in this list is its own definition which can lead to shading problems (at least in Blender), because you can not detect degenerate triangles. In order to fix this, you can assume that every vertex which is defined the same refers to the same vertex. |
 
 
 
