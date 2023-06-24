@@ -44,4 +44,4 @@ Multiple instances of the following structure:
 | 0xB0                      | B0 AA | The meaning of AA is unknown. |
 | 0x28                      | 28 AA AA | AA AA is seemingly always the same as the preceding 0x20 command. |
 | 0x84                      | 84 AA | The meaning of AA is unknown.|
-| Vertex                    | AA BB \<Vertex base info\> | A vertex here contains both the base info, as well as two other fields preceding it. The AA and BB seem to always be the same. They may be indices into a yet-unknown array, but at the very least can exceed the length of the (0x20, 0xB0, 0x28, 0x84) array. |
+| Vertex                    | AA BB \<Vertex base info\> | A vertex here contains both the base info, as well as two other fields preceding it. The AA and BB seem to always be the same. These appear to be indices into the (0x20, 0xB0, 0x28, 0x84) array, multiplied by 3. As such, they can be used to retrieve the weight (index). |
