@@ -40,7 +40,7 @@ Multiple instances of the following structure:
 ## Specific structures:
 | Command (hex) / Component | Format | Explanation |
 |---------------------------|--------|-------------|
-| 0x20                      | 20 AA AA | AA AA may be a ushort index into the weights array of the owning NiMesh (NiMesh/Extra EM Data/Weights). |
+| 0x20                      | 20 AA AA | AA AA is likely a ushort index into the weights array of the owning NiMesh (`NiMesh\Extra EM Data\Weights`). This is the same information as contained in the `NiMesh\Extra EM Data\Partitions\Weight Indices`. |
 | 0xB0                      | B0 AA | The meaning of AA is unknown. |
 | 0x28                      | 28 AA AA | AA AA is seemingly always the same as the preceding 0x20 command. |
 | 0x84                      | 84 AA | The meaning of AA is unknown.|
