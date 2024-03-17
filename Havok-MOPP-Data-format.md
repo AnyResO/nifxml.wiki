@@ -35,7 +35,7 @@ When looking through the MOPP tree, start at the first byte. The first byte of e
 
 I think the parsing always returns a uint32. It always has this available, which initializes at 0. In the node type notation below, this will be called O (for Output). This value is remembered when going down nodes, so modifications to this value affect all children (but not siblings).
 
-The meaning of this output can change depending on context. For example, when referring to a bhkNiTriStripsShape with multiple bhkNiTriStripsData, the data is linked like so:
+The meaning of this output can change depending on context. For example, when referring to the shapes in a bhkListShape, output merely reflects the index of the shape in the list. When referring to a bhkNiTriStripsShape with multiple bhkNiTriStripsData, the data is linked like so:
 * `00 00 00 00` - The 0th triangle in the 0th bhkNiTriStripsData
 * `00 00 00 01` - The 1-th triangle in the 0th bhkNiTriStripsData
 * `00 10 00 00` - The 0th triangle in the 1-th bhkNiTriStripsData
